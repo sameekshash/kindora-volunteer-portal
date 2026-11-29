@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Home Profile - Kindora{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-house-chimney-medical"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ home.home_name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Home Coordinator</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Management</div>
+    <a href="{{ url_for('home_admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('home_admin_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-inbox"></i> Visit Requests
+    </a>
+    <a href="{{ url_for('home_admin_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-plus"></i> Manage Activities
+    </a>
+    <a href="{{ url_for('home_admin_volunteers') }}" class="sidebar-link">
+      <i class="fa-solid fa-users"></i> Volunteer Directory
+    </a>
+    <a href="{{ url_for('home_admin_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> Participation Records
+    </a>
+    <a href="{{ url_for('home_admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> Volunteer Reviews
+    </a>
+
+    <div class="sidebar-title">Settings</div>
+    <a href="{{ url_for('home_admin_profile') }}" class="sidebar-link active">
+      <i class="fa-solid fa-hospital-user"></i> Home Profile
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Manage Senior Home Profile</h2>
+      <p class="text-muted small">Update your facility's contact details, resident capacity, description, and hero image.</p>
+    </div>
+
+    <div class="card p-4 p-md-5 shadow-sm border-0">
+      <form method="POST" action="{{ url_for('home_admin_profile') }}">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Old Age Home Name <span class="text-danger">*</span></label>
+            <input type="text" name="home_name" class="form-control" value="{{ home.home_name }}" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Resident Capacity</label>
+            <input type="number" name="capacity" class="form-control" value="{{ home.capacity }}" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Primary Coordinator Contact Person <span class="text-danger">*</span></label>
+            <input type="text" name="contact_person" class="form-control" value="{{ home.contact_person }}" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Contact Phone Number <span class="text-danger">*</span></label>
+            <input type="tel" name="contact_number" class="form-control" value="{{ home.contact_number }}" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Official Email Address <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control" value="{{ home.email }}" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Facility Image URL</label>
+            <input type="url" name="image_url" class="form-control" value="{{ home.image_url or '' }}" placeholder="https://...">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Full Physical Address & Landmark <span class="text-danger">*</span></label>
+            <textarea name="address" rows="2" class="form-control" required>{{ home.address }}</textarea>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Description & Resident Life Summary</label>
+            <textarea name="description" rows="4" class="form-control" placeholder="Describe the atmosphere, number of residents, and general ethos of the home...">{{ home.description }}</textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="fa-solid fa-floppy-disk me-2"></i> Save Home Profile Changes
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Dashboard - Kindora{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        {{ current_user.name[0] }}
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Volunteer</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Menu</div>
+    <a href="{{ url_for('volunteer_dashboard') }}" class="sidebar-link active">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('volunteer_schedule') }}" class="sidebar-link">
+      <i class="fa-regular fa-calendar-check"></i> My Schedule
+    </a>
+    <a href="{{ url_for('volunteer_my_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-clipboard-list"></i> My Requests
+    </a>
+    <a href="{{ url_for('volunteer_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-compass"></i> Browse Activities
+    </a>
+    <a href="{{ url_for('volunteer_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> My Participation
+    </a>
+
+    <div class="sidebar-title">Account</div>
+    <a href="{{ url_for('volunteer_profile') }}" class="sidebar-link">
+      <i class="fa-regular fa-id-badge"></i> Profile Settings
+    </a>
+    <a href="{{ url_for('view_notifications') }}" class="sidebar-link">
+      <i class="fa-regular fa-bell"></i> Notifications
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content Area -->
+  <div class="dashboard-content">
+    <!-- Welcome Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Welcome back, {{ current_user.name }}! 👋</h2>
+        <p class="text-muted small mb-0">Here is a snapshot of your volunteering journey and upcoming visiting commitments.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('volunteer_activities') }}" class="btn btn-primary rounded-pill shadow-sm">
+          <i class="fa-solid fa-calendar-plus me-1"></i> Book a New Visit
+        </a>
+      </div>
+    </div>
+
+    <!-- 5 Summary Metric Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-xl col-md-4 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-primary">
+          <div class="text-muted small fw-bold text-uppercase">Total Visits</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ total_requests }}</div>
+          <small class="text-muted">All-time requests</small>
+        </div>
+      </div>
+
+      <div class="col-xl col-md-4 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-warning">
+          <div class="text-muted small fw-bold text-uppercase">Pending</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ pending_requests }}</div>
+          <small class="text-muted">Awaiting home review</small>
+        </div>
+      </div>
+
+      <div class="col-xl col-md-4 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-success">
+          <div class="text-muted small fw-bold text-uppercase">Upcoming</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ approved_visits }}</div>
+          <small class="text-muted">Confirmed visits</small>
+        </div>
+      </div>
+
+      <div class="col-xl col-md-4 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-info">
+          <div class="text-muted small fw-bold text-uppercase">Completed</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ completed_visits }}</div>
+          <small class="text-muted">Visits concluded</small>
+        </div>
+      </div>
+
+      <div class="col-xl col-md-4 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4" style="border-left-color: #D97706 !important;">
+          <div class="text-muted small fw-bold text-uppercase">Hours Contributed</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ total_hours }} <span class="fs-6 fw-normal text-muted">hrs</span></div>
+          <small class="text-muted">Verified community service</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Feedback Reminder Banner -->
+    {% if completed_without_feedback %}
+      <div class="alert alert-warning border shadow-sm rounded-4 p-3 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-warning bg-opacity-25 text-warning-emphasis p-3">
+            <i class="fa-solid fa-star fa-lg"></i>
+          </div>
+          <div>
+            <h6 class="fw-bold mb-0">Share Your Visit Feedback!</h6>
+            <small class="text-muted">You recently completed a visit. Your feedback helps old age homes improve resident engagement.</small>
+          </div>
+        </div>
+        <div>
+          <a href="{{ url_for('volunteer_submit_feedback', request_id=completed_without_feedback[0].id) }}" class="btn btn-warning btn-sm text-dark fw-bold rounded-pill px-3">
+            Submit Feedback <i class="fa-solid fa-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+      <!-- Upcoming Confirmed Visits -->
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="fa-regular fa-calendar-check me-2 text-primary"></i> Confirmed Schedule</h5>
+            <a href="{{ url_for('volunteer_schedule') }}" class="small text-decoration-none">View All</a>
+          </div>
+          <div class="card-body p-0">
+            {% if upcoming_visits %}
+              <div class="list-group list-group-flush">
+                {% for v in upcoming_visits %}
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                      <h6 class="fw-bold text-dark mb-0">
+                        {{ v.activity.activity_name if v.activity else 'General Companionship Visit' }}
+                      </h6>
+                      <span class="badge badge-status badge-approved">Approved</span>
+                    </div>
+                    <div class="text-muted small mb-2">
+                      <i class="fa-solid fa-house-chimney-medical text-primary me-1"></i> {{ v.home.home_name }}
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 text-muted small">
+                      <span><i class="fa-regular fa-calendar text-primary me-1"></i> {{ v.visit_date }}</span>
+                      <span><i class="fa-regular fa-clock text-primary me-1"></i> {{ v.time_slot }}</span>
+                      <span><i class="fa-solid fa-user-group text-primary me-1"></i> {{ v.number_of_volunteers }} volunteer(s)</span>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-center py-5 text-muted">
+                <i class="fa-regular fa-calendar-xmark fa-2x mb-2"></i>
+                <p class="small mb-0">No upcoming visits confirmed yet.</p>
+                <a href="{{ url_for('volunteer_activities') }}" class="btn btn-sm btn-outline-primary rounded-pill mt-2">
+                  Browse & Book a Visit
+                </a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Requests Awaiting Approval -->
+      <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left me-2 text-warning"></i> Pending Requests</h5>
+            <a href="{{ url_for('volunteer_my_requests') }}" class="small text-decoration-none">View All</a>
+          </div>
+          <div class="card-body p-0">
+            {% if recent_pending %}
+              <div class="list-group list-group-flush">
+                {% for r in recent_pending %}
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                      <div class="fw-semibold text-dark small">
+                        {{ r.activity.activity_name if r.activity else 'Companionship Visit' }}
+                      </div>
+                      <span class="badge badge-status badge-pending">Pending</span>
+                    </div>
+                    <small class="text-muted d-block mb-2">{{ r.home.home_name }}</small>
+                    <div class="d-flex justify-content-between align-items-center text-muted small">
+                      <span><i class="fa-regular fa-calendar me-1"></i> {{ r.visit_date }}</span>
+                      <form method="POST" action="{{ url_for('volunteer_cancel_request', request_id=r.id) }}" onsubmit="return confirm('Cancel this visit request?');">
+                        <button type="submit" class="btn btn-link text-danger p-0 small text-decoration-none">
+                          <i class="fa-regular fa-circle-xmark me-1"></i> Cancel
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-inbox fa-2x mb-2"></i>
+                <p class="small mb-0">No pending requests awaiting approval.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommended Activities for You -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-sparkles me-2 text-primary"></i> Recommended Opportunities</h5>
+        <a href="{{ url_for('volunteer_activities') }}" class="small text-decoration-none">Browse Catalog</a>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% for act in recommended_activities %}
+            <div class="col-md-6 col-lg-3">
+              <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-direction-column justify-content-between">
+                <div>
+                  <span class="badge bg-secondary-color text-secondary-dark px-2 py-1 rounded-pill mb-2" style="font-size: 0.7rem;">
+                    {{ act.category }}
+                  </span>
+                  <h6 class="fw-bold text-dark mb-1" style="font-size: 0.95rem;">{{ act.activity_name }}</h6>
+                  <small class="text-muted d-block mb-2">{{ act.home.home_name }}</small>
+                  <small class="text-muted d-block mb-3">
+                    <i class="fa-regular fa-calendar me-1"></i> {{ act.activity_date }} &bull; {{ act.start_time }}
+                  </small>
+                </div>
+                <a href="{{ url_for('volunteer_book_activity', activity_id=act.id) }}" class="btn btn-sm btn-primary rounded-pill w-100">
+                  Book Slot
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

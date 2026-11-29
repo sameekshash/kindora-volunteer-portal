@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if home %}Edit Senior Home{% else %}Register Senior Home{% endif %} - Super Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Portal Super Admin</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">System Management</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('admin_manage_users') }}" class="sidebar-link">
+      <i class="fa-solid fa-users-gear"></i> Manage Users
+    </a>
+    <a href="{{ url_for('admin_manage_homes') }}" class="sidebar-link active">
+      <i class="fa-solid fa-house-medical"></i> Old Age Homes
+    </a>
+    <a href="{{ url_for('admin_manage_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-days"></i> All Activities
+    </a>
+    <a href="{{ url_for('admin_manage_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-list-check"></i> Visit Requests
+    </a>
+
+    <div class="sidebar-title">Analytics & Feedback</div>
+    <a href="{{ url_for('admin_reports') }}" class="sidebar-link">
+      <i class="fa-solid fa-chart-line"></i> Reports & Export
+    </a>
+    <a href="{{ url_for('admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> All Feedback
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-4">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">{% if home %}Edit {{ home.home_name }}{% else %}Register New Old Age Home{% endif %}</h2>
+      <p class="text-muted small">Add verified facility details, contact point, and capacity information.</p>
+    </div>
+
+    <div class="card p-4 p-md-5 shadow-sm border-0">
+      <form method="POST" action="{% if home %}{{ url_for('admin_edit_home', home_id=home.id) }}{% else %}{{ url_for('admin_add_home') }}{% endif %}">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Old Age Home Name <span class="text-danger">*</span></label>
+            <input type="text" name="home_name" class="form-control" value="{{ home.home_name if home else '' }}" required>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Capacity (Residents) <span class="text-danger">*</span></label>
+            <input type="number" name="capacity" class="form-control" value="{{ home.capacity if home else 50 }}" required>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Established Year</label>
+            <input type="number" name="established_year" class="form-control" value="{{ home.established_year if home else 2018 }}">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Contact Person <span class="text-danger">*</span></label>
+            <input type="text" name="contact_person" class="form-control" value="{{ home.contact_person if home else '' }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Contact Number <span class="text-danger">*</span></label>
+            <input type="tel" name="contact_number" class="form-control" value="{{ home.contact_number if home else '' }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Official Email <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control" value="{{ home.email if home else '' }}" required>
+          </div>
+
+          <div class="col-md-8">
+            <label class="form-label">Facility Image URL</label>
+            <input type="url" name="image_url" class="form-control" placeholder="https://..." value="{{ home.image_url if home else '' }}">
+          </div>
+
+          {% if home %}
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="active" {% if home.status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if home.status == 'inactive' %}selected{% endif %}>Inactive</option>
+              </select>
+            </div>
+          {% endif %}
+
+          <div class="col-12">
+            <label class="form-label">Full Physical Address <span class="text-danger">*</span></label>
+            <textarea name="address" rows="2" class="form-control" required>{{ home.address if home else '' }}</textarea>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Facility Description</label>
+            <textarea name="description" rows="3" class="form-control">{{ home.description if home else '' }}</textarea>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="fa-solid fa-floppy-disk me-2"></i> Save Home Details
+          </button>
+          <a href="{{ url_for('admin_manage_homes') }}" class="btn btn-outline-secondary px-4">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

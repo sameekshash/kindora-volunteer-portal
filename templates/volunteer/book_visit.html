@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Book a Visit - Kindora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+      <div class="card p-4 p-md-5 border-0 shadow-lg rounded-4">
+        <!-- Header -->
+        <div class="mb-4 text-center">
+          <span class="badge bg-secondary-color text-secondary-dark px-3 py-2 rounded-pill fw-semibold text-uppercase mb-2">Visit Scheduling Module</span>
+          <h2 class="fw-bold mb-1">
+            {% if activity %}
+              Reserve Slot for "{{ activity.activity_name }}"
+            {% else %}
+              Book a Companionship Visit
+            {% endif %}
+          </h2>
+          <p class="text-muted small">Our scheduling system prevents double-booking and checks slot capacity.</p>
+        </div>
+
+        <!-- Double Booking Notice -->
+        <div class="alert alert-info border-0 shadow-sm rounded-3 small mb-4 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-circle-info fa-lg text-info"></i>
+          <div>
+            <strong>Smart Conflict Prevention:</strong> Your request will be checked automatically. If you already have an active booking for this date and time slot, it will alert you.
+          </div>
+        </div>
+
+        <!-- Booking Form -->
+        {% if activity %}
+          <!-- Booking for specific activity -->
+          <form method="POST" action="{{ url_for('volunteer_book_activity', activity_id=activity.id) }}">
+            <div class="mb-3">
+              <label class="form-label">Volunteer Name (Auto-populated)</label>
+              <input type="text" class="form-control bg-light" value="{{ current_user.name }}" readonly>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Old Age Home</label>
+                <input type="text" class="form-control bg-light" value="{{ home.home_name }}" readonly>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Activity Category</label>
+                <input type="text" class="form-control bg-light" value="{{ activity.category }}" readonly>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Visit Date</label>
+                <input type="text" class="form-control bg-light" value="{{ activity.activity_date }}" readonly>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Time Slot</label>
+                <input type="text" class="form-control bg-light" value="{{ activity.start_time }} - {{ activity.end_time }}" readonly>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Available Slots</label>
+                <input type="text" class="form-control bg-light fw-bold text-primary" value="{{ activity.available_slots }} open" readonly>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Number of Volunteers <span class="text-danger">*</span></label>
+                <select name="number_of_volunteers" class="form-select" required>
+                  {% for i in range(1, (activity.available_slots + 1) if activity.available_slots <= 4 else 5) %}
+                    <option value="{{ i }}">{{ i }} volunteer{% if i > 1 %}s{% endif %}</option>
+                  {% endfor %}
+                </select>
+                <small class="text-muted">Including yourself</small>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">Personal Message or Plan for the Elders</label>
+              <textarea name="message" rows="3" class="form-control" placeholder="e.g. Bringing storybooks, acoustic guitar, or personal message for resident coordinators..."></textarea>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-paper-plane me-2"></i> Submit Visit Request
+              </button>
+              <a href="{{ url_for('activity_detail', activity_id=activity.id) }}" class="btn btn-outline-secondary">
+                Cancel & Return
+              </a>
+            </div>
+          </form>
+
+        {% else %}
+          <!-- Booking for general companionship visit -->
+          <form method="POST" action="{{ url_for('volunteer_book_general') }}">
+            <div class="mb-3">
+              <label class="form-label">Volunteer Name (Auto-populated)</label>
+              <input type="text" class="form-control bg-light" value="{{ current_user.name }}" readonly>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Select Old Age Home <span class="text-danger">*</span></label>
+              <select name="home_id" class="form-select" required>
+                {% for h in homes %}
+                  <option value="{{ h.id }}">{{ h.home_name }} ({{ h.address.split(',')[1] if ',' in h.address else h.address }})</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Preferred Visit Date <span class="text-danger">*</span></label>
+                <input type="date" name="visit_date" class="form-control min-today" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Preferred Time Slot <span class="text-danger">*</span></label>
+                <select name="time_slot" class="form-select" required>
+                  <option value="Morning (10:00 AM - 12:00 PM)">Morning (10:00 AM - 12:00 PM)</option>
+                  <option value="Afternoon (02:00 PM - 04:00 PM)">Afternoon (02:00 PM - 04:00 PM)</option>
+                  <option value="Evening (04:30 PM - 06:30 PM)">Evening (04:30 PM - 06:30 PM)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Number of Volunteers <span class="text-danger">*</span></label>
+              <select name="number_of_volunteers" class="form-select" required>
+                <option value="1">1 volunteer (Just me)</option>
+                <option value="2">2 volunteers</option>
+                <option value="3">3 volunteers</option>
+                <option value="4">4 volunteers</option>
+              </select>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">Message for Home Coordinator</label>
+              <textarea name="message" rows="3" class="form-control" placeholder="Share why you'd like to visit or any activities you wish to engage in with the elders..."></textarea>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-paper-plane me-2"></i> Submit Companionship Request
+              </button>
+              <a href="{{ url_for('volunteer_dashboard') }}" class="btn btn-outline-secondary">
+                Cancel & Return
+              </a>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

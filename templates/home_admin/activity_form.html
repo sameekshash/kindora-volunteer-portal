@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if activity %}Edit Activity{% else %}Add Activity{% endif %} - Kindora{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-house-chimney-medical"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ home.home_name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Home Coordinator</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Management</div>
+    <a href="{{ url_for('home_admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('home_admin_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-inbox"></i> Visit Requests
+    </a>
+    <a href="{{ url_for('home_admin_activities') }}" class="sidebar-link active">
+      <i class="fa-solid fa-calendar-plus"></i> Manage Activities
+    </a>
+    <a href="{{ url_for('home_admin_volunteers') }}" class="sidebar-link">
+      <i class="fa-solid fa-users"></i> Volunteer Directory
+    </a>
+    <a href="{{ url_for('home_admin_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> Participation Records
+    </a>
+    <a href="{{ url_for('home_admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> Volunteer Reviews
+    </a>
+
+    <div class="sidebar-title">Settings</div>
+    <a href="{{ url_for('home_admin_profile') }}" class="sidebar-link">
+      <i class="fa-solid fa-hospital-user"></i> Home Profile
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">{% if activity %}Edit Activity{% else %}Publish New Activity{% endif %}</h2>
+      <p class="text-muted small">Specify event details, volunteer requirements, and time duration.</p>
+    </div>
+
+    <div class="card p-4 p-md-5 shadow-sm border-0">
+      <form method="POST" action="{% if activity %}{{ url_for('home_admin_edit_activity', activity_id=activity.id) }}{% else %}{{ url_for('home_admin_add_activity') }}{% endif %}">
+        <div class="row g-3 mb-4">
+          <div class="col-md-8">
+            <label class="form-label">Activity Title <span class="text-danger">*</span></label>
+            <input type="text" name="activity_name" class="form-control" placeholder="e.g. Melodies & Memories: Acoustic Music Session" 
+                   value="{{ activity.activity_name if activity else '' }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Category <span class="text-danger">*</span></label>
+            <select name="category" class="form-select" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}" {% if activity and activity.category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Activity Date <span class="text-danger">*</span></label>
+            <input type="date" name="activity_date" class="form-control" 
+                   value="{{ activity.activity_date if activity else '' }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Start Time <span class="text-danger">*</span></label>
+            <input type="text" name="start_time" class="form-control" placeholder="e.g. 10:00 AM" 
+                   value="{{ activity.start_time if activity else '10:00 AM' }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">End Time <span class="text-danger">*</span></label>
+            <input type="text" name="end_time" class="form-control" placeholder="e.g. 12:00 PM" 
+                   value="{{ activity.end_time if activity else '12:00 PM' }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Required Volunteers (Max Capacity) <span class="text-danger">*</span></label>
+            <input type="number" name="required_volunteers" class="form-control" min="1" max="50" 
+                   value="{{ activity.required_volunteers if activity else 5 }}" required>
+          </div>
+
+          {% if activity %}
+            <div class="col-md-4">
+              <label class="form-label">Available Open Slots</label>
+              <input type="number" name="available_slots" class="form-control" min="0" max="{{ activity.required_volunteers }}" 
+                     value="{{ activity.available_slots }}" required>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="upcoming" {% if activity.status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                <option value="ongoing" {% if activity.status == 'ongoing' %}selected{% endif %}>Ongoing</option>
+                <option value="completed" {% if activity.status == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="cancelled" {% if activity.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+              </select>
+            </div>
+          {% endif %}
+
+          <div class="col-md-{% if activity %}12{% else %}8{% endif %}">
+            <label class="form-label">Image URL (Optional)</label>
+            <input type="url" name="activity_image" class="form-control" placeholder="Leave empty for auto-selected category image" 
+                   value="{{ activity.activity_image if activity else '' }}">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Activity Description & Expectations <span class="text-danger">*</span></label>
+            <textarea name="description" rows="4" class="form-control" placeholder="Describe the program, what the elders enjoy, and what volunteers should prepare..." required>{{ activity.description if activity else '' }}</textarea>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="fa-solid fa-floppy-disk me-2"></i> {% if activity %}Update Activity{% else %}Publish Activity{% endif %}
+          </button>
+          <a href="{{ url_for('home_admin_activities') }}" class="btn btn-outline-secondary px-4">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

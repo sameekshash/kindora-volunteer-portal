@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Activities - Volunteer Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        {{ current_user.name[0] }}
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Volunteer</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Menu</div>
+    <a href="{{ url_for('volunteer_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('volunteer_schedule') }}" class="sidebar-link">
+      <i class="fa-regular fa-calendar-check"></i> My Schedule
+    </a>
+    <a href="{{ url_for('volunteer_my_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-clipboard-list"></i> My Requests
+    </a>
+    <a href="{{ url_for('volunteer_activities') }}" class="sidebar-link active">
+      <i class="fa-solid fa-compass"></i> Browse Activities
+    </a>
+    <a href="{{ url_for('volunteer_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> My Participation
+    </a>
+
+    <div class="sidebar-title">Account</div>
+    <a href="{{ url_for('volunteer_profile') }}" class="sidebar-link">
+      <i class="fa-regular fa-id-badge"></i> Profile Settings
+    </a>
+    <a href="{{ url_for('view_notifications') }}" class="sidebar-link">
+      <i class="fa-regular fa-bell"></i> Notifications
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Browse Available Activities</h2>
+        <p class="text-muted small mb-0">Select an upcoming session to submit a visit request.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('volunteer_book_general') }}" class="btn btn-peach rounded-pill">
+          <i class="fa-solid fa-mug-hot me-1"></i> Book General Companionship Visit
+        </a>
+      </div>
+    </div>
+
+    <!-- Activity Cards Grid -->
+    <div class="row g-4">
+      {% for act in activities %}
+        <div class="col-xl-4 col-md-6">
+          <div class="card activity-card shadow-sm h-100">
+            <div class="card-img-wrap">
+              <img src="{{ act.activity_image or 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=700&q=80' }}" alt="{{ act.activity_name }}">
+              <span class="activity-category-badge">{{ act.category }}</span>
+              <span class="activity-slots-badge">
+                <i class="fa-solid fa-users me-1"></i> {{ act.available_slots }} slots open
+              </span>
+            </div>
+
+            <div class="card-body">
+              <div class="text-muted small mb-1">
+                <i class="fa-regular fa-calendar text-primary me-1"></i> {{ act.activity_date }} &bull; {{ act.start_time }}
+              </div>
+              <h5 class="fw-bold text-dark mb-2" style="font-size: 1.05rem;">{{ act.activity_name }}</h5>
+              <p class="text-muted small flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                {{ act.description }}
+              </p>
+
+              <div class="pt-3 border-top mt-auto">
+                <div class="text-muted small mb-3">
+                  <i class="fa-solid fa-house-chimney-medical text-primary me-1"></i> {{ act.home.home_name }}
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('activity_detail', activity_id=act.id) }}" class="btn btn-outline-primary btn-sm flex-fill">
+                    Details
+                  </a>
+                  <a href="{{ url_for('volunteer_book_activity', activity_id=act.id) }}" class="btn btn-primary btn-sm flex-fill">
+                    Book Slot
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

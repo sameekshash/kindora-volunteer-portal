@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In - Kindora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-5 col-md-8">
+      <div class="card p-4 p-md-5 border-0 shadow-lg rounded-4">
+        <!-- Brand Header -->
+        <div class="text-center mb-4">
+          <div class="logo-icon mx-auto mb-2" style="width: 52px; height: 52px; font-size: 1.4rem;">
+            <i class="fa-solid fa-hands-holding-heart"></i>
+          </div>
+          <h3 class="fw-bold brand-font mb-1">Welcome Back</h3>
+          <p class="text-muted small">Log in to your Kindora coordination account</p>
+        </div>
+
+        <!-- Quick Demo Account Fillers -->
+        <div class="p-3 mb-4 rounded-3 border bg-light text-center">
+          <small class="text-muted fw-bold d-block mb-2 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+            <i class="fa-solid fa-bolt text-warning me-1"></i> Quick Demo Login Fillers
+          </small>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-1 px-3" onclick="fillDemoCredentials('volunteer')">
+              <i class="fa-solid fa-user me-1"></i> Volunteer
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-3" onclick="fillDemoCredentials('home_admin')">
+              <i class="fa-solid fa-house-medical me-1"></i> Home Admin
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill py-1 px-3" onclick="fillDemoCredentials('super_admin')">
+              <i class="fa-solid fa-user-shield me-1"></i> Super Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('login', next=request.args.get('next', '')) }}">
+          <div class="mb-3">
+            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="fa-regular fa-envelope text-muted"></i></span>
+              <input type="email" name="email" id="login-email" class="form-control" placeholder="name@example.com" required autofocus>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label mb-0">Password <span class="text-danger">*</span></label>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+              <input type="password" name="password" id="login-password" class="form-control" placeholder="Enter password" required>
+            </div>
+          </div>
+
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="fa-solid fa-right-to-bracket me-2"></i> Log In to Portal
+            </button>
+          </div>
+
+          <div class="text-center text-muted small">
+            Don't have a volunteer account yet? 
+            <a href="{{ url_for('register') }}" class="text-primary fw-semibold text-decoration-none">
+              Register here
+            </a>
+          </div>
+        </form>
+      </div>
+
+      <!-- Demo Accounts Credentials Reference Card -->
+      <div class="mt-4 p-3 bg-white rounded-3 shadow-sm border text-muted small">
+        <strong class="text-dark d-block mb-1"><i class="fa-solid fa-circle-info text-primary me-1"></i> Demo Credentials Quick Reference:</strong>
+        <div class="d-flex flex-column gap-1" style="font-size: 0.8rem;">
+          <div>&bull; <strong>Volunteer:</strong> volunteer@kindora.org / volunteer123</div>
+          <div>&bull; <strong>Home Admin:</strong> sunshine@kindora.org / admin123</div>
+          <div>&bull; <strong>Super Admin:</strong> admin@kindora.org / admin123</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block title %}Home Admin Dashboard - Kindora{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-house-chimney-medical"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ home.home_name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Home Coordinator</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Management</div>
+    <a href="{{ url_for('home_admin_dashboard') }}" class="sidebar-link active">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('home_admin_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-inbox"></i> Visit Requests
+      {% if pending_count > 0 %}
+        <span class="badge bg-danger rounded-pill ms-auto">{{ pending_count }}</span>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('home_admin_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-plus"></i> Manage Activities
+    </a>
+    <a href="{{ url_for('home_admin_volunteers') }}" class="sidebar-link">
+      <i class="fa-solid fa-users"></i> Volunteer Directory
+    </a>
+    <a href="{{ url_for('home_admin_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> Participation Records
+    </a>
+    <a href="{{ url_for('home_admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> Volunteer Reviews
+    </a>
+
+    <div class="sidebar-title">Settings</div>
+    <a href="{{ url_for('home_admin_profile') }}" class="sidebar-link">
+      <i class="fa-solid fa-hospital-user"></i> Home Profile
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">{{ home.home_name }}</h2>
+        <p class="text-muted small mb-0">Coordinator: <strong>{{ home.contact_person }}</strong> &bull; {{ home.address.split(',')[1] if ',' in home.address else home.address }}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('home_admin_add_activity') }}" class="btn btn-primary rounded-pill shadow-sm">
+          <i class="fa-solid fa-plus me-1"></i> Add New Activity
+        </a>
+      </div>
+    </div>
+
+    <!-- 4 Stats Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-xl-3 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-warning">
+          <div class="text-muted small fw-bold text-uppercase">Pending Requests</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ pending_count }}</div>
+          <small class="text-muted">Requires approval/rejection</small>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-success">
+          <div class="text-muted small fw-bold text-uppercase">Approved Visits</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ approved_count }}</div>
+          <small class="text-muted">Upcoming on schedule</small>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-primary">
+          <div class="text-muted small fw-bold text-uppercase">Completed Visits</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ completed_count }}</div>
+          <small class="text-muted">Hours successfully verified</small>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-info">
+          <div class="text-muted small fw-bold text-uppercase">Active Activities</div>
+          <div class="fs-3 fw-bold text-dark mt-1">{{ activities_count }}</div>
+          <small class="text-muted">Listed opportunities</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Requests Action Box -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">
+          <i class="fa-solid fa-clock text-warning me-2"></i> Pending Requests Awaiting Your Review
+        </h5>
+        <a href="{{ url_for('home_admin_requests') }}" class="small text-decoration-none">Manage All Requests</a>
+      </div>
+      <div class="card-body p-0">
+        {% if pending_requests %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Req #</th>
+                  <th>Volunteer</th>
+                  <th>Activity / Request</th>
+                  <th>Date & Time</th>
+                  <th>Volunteers</th>
+                  <th>Message</th>
+                  <th class="text-end pe-4">Quick Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in pending_requests %}
+                  <tr>
+                    <td class="ps-4 fw-bold text-muted">#{{ r.id }}</td>
+                    <td>
+                      <div class="fw-bold text-dark">{{ r.volunteer.name }}</div>
+                      <small class="text-muted"><i class="fa-solid fa-phone me-1"></i> {{ r.volunteer.phone }}</small>
+                    </td>
+                    <td>
+                      <div class="fw-semibold text-dark">
+                        {{ r.activity.activity_name if r.activity else 'General Companionship' }}
+                      </div>
+                      {% if r.activity %}
+                        <small class="text-primary">{{ r.activity.available_slots }} slots available</small>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div><i class="fa-regular fa-calendar text-primary me-1"></i> {{ r.visit_date }}</div>
+                      <small class="text-muted">{{ r.time_slot }}</small>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border">{{ r.number_of_volunteers }}</span>
+                    </td>
+                    <td>
+                      <small class="text-muted text-truncate d-inline-block" style="max-width: 150px;">
+                        {{ r.message or 'No message provided' }}
+                      </small>
+                    </td>
+                    <td class="text-end pe-4">
+                      <div class="d-inline-flex gap-1">
+                        <!-- Quick Approve -->
+                        <form method="POST" action="{{ url_for('home_admin_approve_request', request_id=r.id) }}" class="d-inline">
+                          <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">
+                            <i class="fa-solid fa-check me-1"></i> Approve
+                          </button>
+                        </form>
+                        <!-- Reject Modal Trigger -->
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#rejectModal{{ r.id }}">
+                          <i class="fa-solid fa-xmark me-1"></i> Reject
+                        </button>
+                      </div>
+
+                      <!-- Reject Modal -->
+                      <div class="modal fade text-start" id="rejectModal{{ r.id }}" tabindex="-1" aria-labelledby="rejectModalLabel{{ r.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                          <div class="modal-content">
+                            <form method="POST" action="{{ url_for('home_admin_reject_request', request_id=r.id) }}">
+                              <div class="modal-header">
+                                <h5 class="modal-title fw-bold" id="rejectModalLabel{{ r.id }}">Reject Request #{{ r.id }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                              </div>
+                              <div class="modal-body">
+                                <p class="small text-muted mb-3">
+                                  State a reason for rejecting the visit request from <strong>{{ r.volunteer.name }}</strong>. This reason will be shared with the volunteer.
+                                </p>
+                                <label class="form-label fw-bold">Reason for Rejection <span class="text-danger">*</span></label>
+                                <textarea name="rejection_reason" rows="3" class="form-control" placeholder="e.g. Visiting slots are full for this date, or home event conflict..." required>Slot capacity reached or scheduled internal medical camp.</textarea>
+                              </div>
+                              <div class="modal-footer">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="fa-solid fa-circle-check fa-2x text-success mb-2"></i>
+            <p class="small mb-0">No pending requests! All submissions have been addressed.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Upcoming Schedule & Recent Feedback -->
+    <div class="row g-4">
+      <!-- Upcoming Schedule -->
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="fa-regular fa-calendar-check text-success me-2"></i> Upcoming Visits Schedule</h5>
+            <a href="{{ url_for('home_admin_requests', status='approved') }}" class="small text-decoration-none">Manage</a>
+          </div>
+          <div class="card-body p-0">
+            {% if upcoming_schedule %}
+              <div class="list-group list-group-flush">
+                {% for u in upcoming_schedule %}
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                      <div>
+                        <strong class="text-dark">{{ u.volunteer.name }}</strong>
+                        <span class="text-muted small">({{ u.number_of_volunteers }} volunteer{{ 's' if u.number_of_volunteers > 1 }})</span>
+                      </div>
+                      <!-- Mark Completed Button -->
+                      <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#completeModal{{ u.id }}">
+                        <i class="fa-solid fa-award me-1"></i> Mark Completed
+                      </button>
+                    </div>
+
+                    <div class="text-muted small mb-2">
+                      {{ u.activity.activity_name if u.activity else 'General Companionship' }}
+                    </div>
+
+                    <div class="d-flex gap-3 text-muted small">
+                      <span><i class="fa-regular fa-calendar text-primary me-1"></i> {{ u.visit_date }}</span>
+                      <span><i class="fa-regular fa-clock text-primary me-1"></i> {{ u.time_slot }}</span>
+                      <span><i class="fa-solid fa-phone text-muted me-1"></i> {{ u.volunteer.phone }}</span>
+                    </div>
+
+                    <!-- Mark Completed Modal -->
+                    <div class="modal fade text-start" id="completeModal{{ u.id }}" tabindex="-1" aria-hidden="true">
+                      <div class="modal-dialog">
+                        <div class="modal-content">
+                          <form method="POST" action="{{ url_for('home_admin_mark_completed', request_id=u.id) }}">
+                            <div class="modal-header">
+                              <h5 class="modal-title fw-bold">Mark Visit as Completed</h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                              <p class="small text-muted mb-3">
+                                Verify attendance for <strong>{{ u.volunteer.name }}</strong> on {{ u.visit_date }}.
+                              </p>
+                              <div class="mb-3">
+                                <label class="form-label fw-bold">Volunteering Hours Contributed <span class="text-danger">*</span></label>
+                                <input type="number" step="0.5" name="hours_contributed" class="form-control" value="2.0" min="0.5" max="10.0" required>
+                                <small class="text-muted">Standard session is 2.0 hours.</small>
+                              </div>
+                              <div class="mb-3">
+                                <label class="form-label fw-bold">Coordinator Notes / Appreciation</label>
+                                <textarea name="notes" rows="2" class="form-control" placeholder="e.g. Aarav was wonderfully gentle and patient with the residents.">Participated actively and brought joyful smiles to resident elders.</textarea>
+                              </div>
+                            </div>
+                            <div class="modal-footer">
+                              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                              <button type="submit" class="btn btn-primary">Credit Hours & Complete</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-center py-5 text-muted">
+                <i class="fa-regular fa-calendar fa-2x mb-2"></i>
+                <p class="small mb-0">No approved visits on the immediate calendar.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Volunteer Reviews -->
+      <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-star text-warning me-2"></i> Recent Feedback</h5>
+            <a href="{{ url_for('home_admin_feedback') }}" class="small text-decoration-none">View All</a>
+          </div>
+          <div class="card-body p-0">
+            {% if home_feedback %}
+              <div class="list-group list-group-flush">
+                {% for fb in home_feedback %}
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <strong class="text-dark small">{{ fb.volunteer.name }}</strong>
+                      <div class="text-warning small">
+                        {% for i in range(fb.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                      </div>
+                    </div>
+                    <p class="text-muted small mb-1 fst-italic">"{{ fb.comments }}"</p>
+                    <small class="text-muted" style="font-size: 0.75rem;">
+                      {{ fb.created_at.strftime('%b %d, %Y') }}
+                    </small>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-center py-5 text-muted">
+                <i class="fa-regular fa-comment-dots fa-2x mb-2"></i>
+                <p class="small mb-0">No feedback submitted yet.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Reviews - Kindora{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-house-chimney-medical"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ home.home_name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Home Coordinator</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Management</div>
+    <a href="{{ url_for('home_admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('home_admin_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-inbox"></i> Visit Requests
+    </a>
+    <a href="{{ url_for('home_admin_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-plus"></i> Manage Activities
+    </a>
+    <a href="{{ url_for('home_admin_volunteers') }}" class="sidebar-link">
+      <i class="fa-solid fa-users"></i> Volunteer Directory
+    </a>
+    <a href="{{ url_for('home_admin_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> Participation Records
+    </a>
+    <a href="{{ url_for('home_admin_feedback') }}" class="sidebar-link active">
+      <i class="fa-regular fa-star"></i> Volunteer Reviews
+    </a>
+
+    <div class="sidebar-title">Settings</div>
+    <a href="{{ url_for('home_admin_profile') }}" class="sidebar-link">
+      <i class="fa-solid fa-hospital-user"></i> Home Profile
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Volunteer Reviews & Feedback</h2>
+      <p class="text-muted small">Constructive thoughts, ratings, and suggestions shared by volunteers who visited your residents.</p>
+    </div>
+
+    <!-- Rating Summary Box -->
+    <div class="card p-4 shadow-sm border-0 mb-4 bg-white">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-4">
+          <div class="text-center p-3 rounded-4 bg-warning bg-opacity-10" style="min-width: 120px;">
+            <div class="display-5 fw-bold text-dark">{{ avg_rating }}</div>
+            <div class="text-warning small">
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star-half-stroke"></i>
+            </div>
+            <small class="text-muted d-block mt-1">Average Rating</small>
+          </div>
+          <div>
+            <h4 class="fw-bold text-dark mb-1">Resident Satisfaction & Volunteer Love</h4>
+            <p class="text-muted small mb-0">Based on {{ feedbacks|length }} verified volunteer visit reviews.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feedback Cards -->
+    {% if feedbacks %}
+      <div class="row g-4">
+        {% for fb in feedbacks %}
+          <div class="col-lg-6">
+            <div class="card p-4 shadow-sm border-0 h-100">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                    {{ fb.volunteer.name[0] }}
+                  </div>
+                  <div>
+                    <h6 class="fw-bold mb-0 text-dark">{{ fb.volunteer.name }}</h6>
+                    <small class="text-muted">
+                      {{ fb.activity.activity_name if fb.activity else 'General Companionship' }}
+                    </small>
+                  </div>
+                </div>
+                <div class="text-warning">
+                  {% for i in range(fb.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                  {% for i in range(5 - fb.rating) %}<i class="fa-regular fa-star text-muted"></i>{% endfor %}
+                </div>
+              </div>
+
+              <p class="text-dark mb-3 fst-italic">
+                "{{ fb.comments }}"
+              </p>
+
+              {% if fb.suggestions %}
+                <div class="p-3 bg-light rounded-3 small mb-3">
+                  <strong class="text-primary d-block mb-1"><i class="fa-regular fa-lightbulb me-1"></i> Volunteer Suggestion:</strong>
+                  <span class="text-muted">{{ fb.suggestions }}</span>
+                </div>
+              {% endif %}
+
+              <div class="text-muted small pt-2 border-top mt-auto">
+                <i class="fa-regular fa-clock me-1"></i> Submitted on {{ fb.created_at.strftime('%b %d, %Y') }}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card p-5 text-center shadow-sm border-0">
+        <i class="fa-regular fa-star fa-3x text-muted mb-3"></i>
+        <h5 class="fw-bold">No Reviews Yet</h5>
+        <p class="text-muted small">As completed visits wrap up, volunteer feedback will populate here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

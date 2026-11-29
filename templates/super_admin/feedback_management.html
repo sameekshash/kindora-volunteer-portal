@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}All Feedback - Super Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Portal Super Admin</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">System Management</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('admin_manage_users') }}" class="sidebar-link">
+      <i class="fa-solid fa-users-gear"></i> Manage Users
+    </a>
+    <a href="{{ url_for('admin_manage_homes') }}" class="sidebar-link">
+      <i class="fa-solid fa-house-medical"></i> Old Age Homes
+    </a>
+    <a href="{{ url_for('admin_manage_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-days"></i> All Activities
+    </a>
+    <a href="{{ url_for('admin_manage_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-list-check"></i> Visit Requests
+    </a>
+
+    <div class="sidebar-title">Analytics & Feedback</div>
+    <a href="{{ url_for('admin_reports') }}" class="sidebar-link">
+      <i class="fa-solid fa-chart-line"></i> Reports & Export
+    </a>
+    <a href="{{ url_for('admin_feedback') }}" class="sidebar-link active">
+      <i class="fa-regular fa-star"></i> All Feedback
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-4">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Platform Feedback & Testimonials</h2>
+      <p class="text-muted small">Reviews and ratings submitted by volunteers across all senior homes.</p>
+    </div>
+
+    <div class="row g-4">
+      {% for fb in feedbacks %}
+        <div class="col-lg-6">
+          <div class="card p-4 shadow-sm border-0 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                  {{ fb.volunteer.name[0] }}
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">{{ fb.volunteer.name }}</h6>
+                  <small class="text-muted">{{ fb.volunteer.email }}</small>
+                </div>
+              </div>
+              <div class="text-warning">
+                {% for i in range(fb.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                {% for i in range(5 - fb.rating) %}<i class="fa-regular fa-star text-muted"></i>{% endfor %}
+              </div>
+            </div>
+
+            <p class="text-dark mb-3 fst-italic">
+              "{{ fb.comments }}"
+            </p>
+
+            {% if fb.suggestions %}
+              <div class="p-3 bg-light rounded-3 small mb-3">
+                <strong class="text-primary d-block mb-1"><i class="fa-regular fa-lightbulb me-1"></i> Suggestion:</strong>
+                <span class="text-muted">{{ fb.suggestions }}</span>
+              </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center text-muted small pt-2 border-top mt-auto">
+              <span><i class="fa-solid fa-house-chimney-medical text-primary me-1"></i> {{ fb.activity.home.home_name if fb.activity else 'Senior Care Home' }}</span>
+              <span><i class="fa-regular fa-clock me-1"></i> {{ fb.created_at.strftime('%b %d, %Y') }}</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Registration - Kindora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+      <div class="card p-4 p-md-5 border-0 shadow-lg rounded-4">
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <div class="logo-icon mx-auto mb-2" style="width: 52px; height: 52px; font-size: 1.4rem;">
+            <i class="fa-solid fa-hands-holding-heart"></i>
+          </div>
+          <h3 class="fw-bold brand-font mb-1">Become a Kindora Volunteer</h3>
+          <p class="text-muted small">Join our compassionate community to brighten the lives of elderly residents</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-regular fa-user text-muted"></i></span>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Sameeksha Rao" required>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-phone text-muted"></i></span>
+                <input type="tel" name="phone" class="form-control" placeholder="e.g. +91 98765 43210" required>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Email Address <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-regular fa-envelope text-muted"></i></span>
+                <input type="email" name="email" class="form-control" placeholder="e.g. name@example.com" required>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Password <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+                <input type="password" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-shield-halved text-muted"></i></span>
+                <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" minlength="6" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Volunteer Interests -->
+          <div class="mb-4 pt-2 border-top">
+            <label class="form-label d-block fw-bold mb-2">Areas of Interest / Skills</label>
+            <small class="text-muted d-block mb-3">Select the activities you would love to engage in:</small>
+            
+            <div class="row g-2">
+              <div class="col-md-6">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-1 me-2" type="checkbox" name="interests" value="Reading & Storytelling" id="int1" checked>
+                  <label class="form-check-label small fw-semibold" for="int1">
+                    <i class="fa-solid fa-book-open text-primary me-1"></i> Reading & Storytelling
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-1 me-2" type="checkbox" name="interests" value="Music & Singing" id="int2" checked>
+                  <label class="form-check-label small fw-semibold" for="int2">
+                    <i class="fa-solid fa-music text-primary me-1"></i> Music & Singing
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-1 me-2" type="checkbox" name="interests" value="Indoor Games" id="int3">
+                  <label class="form-check-label small fw-semibold" for="int3">
+                    <i class="fa-solid fa-dice text-primary me-1"></i> Indoor Games (Carrom, Chess)
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-1 me-2" type="checkbox" name="interests" value="Gardening" id="int4">
+                  <label class="form-check-label small fw-semibold" for="int4">
+                    <i class="fa-solid fa-seedling text-primary me-1"></i> Gardening & Plants
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-1 me-2" type="checkbox" name="interests" value="Digital Literacy" id="int5">
+                  <label class="form-check-label small fw-semibold" for="int5">
+                    <i class="fa-solid fa-mobile-screen-button text-primary me-1"></i> Digital Literacy & Video Calls
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-1 me-2" type="checkbox" name="interests" value="Companionship Visits" id="int6" checked>
+                  <label class="form-check-label small fw-semibold" for="int6">
+                    <i class="fa-solid fa-comments text-primary me-1"></i> Companionship & Gentle Walks
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="fa-solid fa-user-plus me-2"></i> Complete Volunteer Registration
+            </button>
+          </div>
+
+          <div class="text-center text-muted small">
+            Already have an account? 
+            <a href="{{ url_for('login') }}" class="text-primary fw-semibold text-decoration-none">
+              Log in here
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

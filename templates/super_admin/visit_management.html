@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Visit Requests Management - Super Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Portal Super Admin</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">System Management</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('admin_manage_users') }}" class="sidebar-link">
+      <i class="fa-solid fa-users-gear"></i> Manage Users
+    </a>
+    <a href="{{ url_for('admin_manage_homes') }}" class="sidebar-link">
+      <i class="fa-solid fa-house-medical"></i> Old Age Homes
+    </a>
+    <a href="{{ url_for('admin_manage_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-days"></i> All Activities
+    </a>
+    <a href="{{ url_for('admin_manage_requests') }}" class="sidebar-link active">
+      <i class="fa-solid fa-list-check"></i> Visit Requests
+    </a>
+
+    <div class="sidebar-title">Analytics & Feedback</div>
+    <a href="{{ url_for('admin_reports') }}" class="sidebar-link">
+      <i class="fa-solid fa-chart-line"></i> Reports & Export
+    </a>
+    <a href="{{ url_for('admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> All Feedback
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-4">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Overall Visit Request Tracking</h2>
+        <p class="text-muted small mb-0">Monitor request statuses, scheduling conflict logs, and approvals across all homes.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('admin_export_visits_csv') }}" class="btn btn-outline-primary rounded-pill">
+          <i class="fa-solid fa-file-csv me-1"></i> Export Visits CSV
+        </a>
+      </div>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{{ url_for('admin_manage_requests') }}" class="btn btn-sm rounded-pill px-3 {% if not selected_status %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        All ({{ requests|length }})
+      </a>
+      <a href="{{ url_for('admin_manage_requests', status='pending') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'pending' %}btn-warning text-dark fw-bold{% else %}btn-outline-secondary{% endif %}">
+        Pending
+      </a>
+      <a href="{{ url_for('admin_manage_requests', status='approved') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'approved' %}btn-success{% else %}btn-outline-secondary{% endif %}">
+        Approved
+      </a>
+      <a href="{{ url_for('admin_manage_requests', status='completed') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'completed' %}btn-lavender{% else %}btn-outline-secondary{% endif %}">
+        Completed
+      </a>
+      <a href="{{ url_for('admin_manage_requests', status='rejected') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'rejected' %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+        Rejected
+      </a>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Req #</th>
+                <th>Volunteer</th>
+                <th>Old Age Home</th>
+                <th>Activity / Session</th>
+                <th>Visit Date & Slot</th>
+                <th>Volunteers</th>
+                <th>Status</th>
+                <th class="pe-4">Created At</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in requests %}
+                <tr>
+                  <td class="ps-4 fw-bold text-muted">#{{ r.id }}</td>
+                  <td>
+                    <div class="fw-bold text-dark">{{ r.volunteer.name }}</div>
+                    <small class="text-muted">{{ r.volunteer.email }}</small>
+                  </td>
+                  <td>{{ r.home.home_name }}</td>
+                  <td>
+                    <div class="fw-semibold text-dark">
+                      {{ r.activity.activity_name if r.activity else 'General Companionship' }}
+                    </div>
+                  </td>
+                  <td>
+                    <div><i class="fa-regular fa-calendar text-primary me-1"></i> {{ r.visit_date }}</div>
+                    <small class="text-muted">{{ r.time_slot }}</small>
+                  </td>
+                  <td>
+                    <span class="badge bg-light text-dark border">{{ r.number_of_volunteers }}</span>
+                  </td>
+                  <td>
+                    {% if r.status == 'pending' %}
+                      <span class="badge badge-status badge-pending">Pending</span>
+                    {% elif r.status == 'approved' %}
+                      <span class="badge badge-status badge-approved">Approved</span>
+                    {% elif r.status == 'completed' %}
+                      <span class="badge badge-status badge-completed">Completed</span>
+                    {% elif r.status == 'rejected' %}
+                      <span class="badge badge-status badge-rejected" title="{{ r.rejection_reason }}">Rejected</span>
+                    {% else %}
+                      <span class="badge badge-status badge-cancelled">Cancelled</span>
+                    {% endif %}
+                  </td>
+                  <td class="pe-4">
+                    <small class="text-muted">{{ r.created_at.strftime('%b %d, %Y') }}</small>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

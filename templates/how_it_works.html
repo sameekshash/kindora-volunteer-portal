@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}How It Works - Kindora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <span class="badge bg-secondary-color text-secondary-dark px-3 py-2 rounded-pill fw-semibold text-uppercase">Workflow Guide</span>
+    <h1 class="fw-bold mt-2">How Kindora Works</h1>
+    <p class="text-muted mx-auto" style="max-width: 650px;">
+      A simple, dignified, and automated 5-step workflow designed to connect eager volunteers with senior care residents seamlessly.
+    </p>
+  </div>
+
+  <!-- 5-Step Process Section -->
+  <div class="row g-4 mb-5">
+    <!-- Step 1 -->
+    <div class="col-lg-12">
+      <div class="card p-4 border-0 shadow-sm">
+        <div class="row align-items-center g-4">
+          <div class="col-md-2 text-center">
+            <div class="step-number mx-auto" style="width: 60px; height: 60px; font-size: 1.5rem;">1</div>
+          </div>
+          <div class="col-md-7">
+            <h4 class="fw-bold mb-2">Step 1: Create Your Volunteer Profile</h4>
+            <p class="text-muted mb-0">
+              Sign up with your name, verified phone number, email address, and areas of interest (storytelling, acoustic music, gardening, carrom, digital literacy). Your profile allows homes to match you with appropriate residents.
+            </p>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <span class="badge bg-primary-light text-primary p-2 px-3 rounded-pill fw-semibold">Quick 2-Min Setup</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="col-lg-12">
+      <div class="card p-4 border-0 shadow-sm">
+        <div class="row align-items-center g-4">
+          <div class="col-md-2 text-center">
+            <div class="step-number mx-auto" style="width: 60px; height: 60px; font-size: 1.5rem;">2</div>
+          </div>
+          <div class="col-md-7">
+            <h4 class="fw-bold mb-2">Step 2: Explore Curated Activities & Homes</h4>
+            <p class="text-muted mb-0">
+              Browse registered senior homes and their upcoming scheduled events. Each activity card shows available open slots, scheduled dates, exact time durations, and expectations so you can plan effectively.
+            </p>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <span class="badge bg-secondary-color text-secondary-dark p-2 px-3 rounded-pill fw-semibold">Real-Time Open Slots</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="col-lg-12">
+      <div class="card p-4 border-0 shadow-sm">
+        <div class="row align-items-center g-4">
+          <div class="col-md-2 text-center">
+            <div class="step-number mx-auto" style="width: 60px; height: 60px; font-size: 1.5rem;">3</div>
+          </div>
+          <div class="col-md-7">
+            <h4 class="fw-bold mb-2">Step 3: Submit a Visit Request</h4>
+            <p class="text-muted mb-0">
+              Select your activity or request a personalized companionship visit. Our backend checks your calendar to ensure you don't double-book conflicting slots. You can also specify group size and leave a heartfelt note.
+            </p>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <span class="badge bg-warning bg-opacity-25 text-warning-emphasis p-2 px-3 rounded-pill fw-semibold">Double-Booking Guard</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="col-lg-12">
+      <div class="card p-4 border-0 shadow-sm">
+        <div class="row align-items-center g-4">
+          <div class="col-md-2 text-center">
+            <div class="step-number mx-auto" style="width: 60px; height: 60px; font-size: 1.5rem;">4</div>
+          </div>
+          <div class="col-md-7">
+            <h4 class="fw-bold mb-2">Step 4: Administrator Approval & Coordination</h4>
+            <p class="text-muted mb-0">
+              The old age home's coordinator reviews the request, verifies capacity, and confirms your visit. You receive immediate portal notifications with visiting guidelines, coordinator contact, and directions.
+            </p>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <span class="badge bg-info bg-opacity-25 text-info-emphasis p-2 px-3 rounded-pill fw-semibold">Instant Notification</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="col-lg-12">
+      <div class="card p-4 border-0 shadow-sm">
+        <div class="row align-items-center g-4">
+          <div class="col-md-2 text-center">
+            <div class="step-number mx-auto" style="width: 60px; height: 60px; font-size: 1.5rem;" style="background-color: var(--success) !important;">5</div>
+          </div>
+          <div class="col-md-7">
+            <h4 class="fw-bold mb-2">Step 5: Visit, Share Smiles & Earn Verified Hours</h4>
+            <p class="text-muted mb-0">
+              Arrive at the home, share joy with the seniors, and make cherished memories. After your visit, the home admin marks your visit as completed, hours are verified on your dashboard, and you submit feedback!
+            </p>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <span class="badge bg-success bg-opacity-25 text-success p-2 px-3 rounded-pill fw-semibold">Verified Hour Credit</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ Section -->
+  <div class="my-5">
+    <div class="text-center mb-4">
+      <h3 class="fw-bold">Frequently Asked Questions</h3>
+      <p class="text-muted">Common questions about volunteering through Kindora</p>
+    </div>
+
+    <div class="accordion accordion-flush shadow-sm rounded-4 overflow-hidden border" id="kindoraFaq">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="faq1">
+          <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1">
+            Who can volunteer on the Kindora portal?
+          </button>
+        </h2>
+        <div id="collapse1" class="accordion-collapse collapse show" data-bs-parent="#kindoraFaq">
+          <div class="accordion-body text-muted">
+            Anyone with empathy, patience, and a desire to bring warmth to senior citizens! Kindora is built especially for college and university students, community groups, and working professionals looking for authentic community service.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="faq2">
+          <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2">
+            How are volunteer hours verified?
+          </button>
+        </h2>
+        <div id="collapse2" class="accordion-collapse collapse" data-bs-parent="#kindoraFaq">
+          <div class="accordion-body text-muted">
+            Once you conclude your visit at the partner old age home, the designated Home Administrator verifies your attendance and logs the exact hours contributed into the Kindora database. These verified hours appear immediately on your volunteer dashboard and participation report.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="faq3">
+          <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse3">
+            Can I bring friends or a small group with me?
+          </button>
+        </h2>
+        <div id="collapse3" class="accordion-collapse collapse" data-bs-parent="#kindoraFaq">
+          <div class="accordion-body text-muted">
+            Yes! When submitting a visit request, you can select the number of volunteers attending. The system automatically validates that the activity has sufficient open slots remaining before accepting your group booking.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="faq4">
+          <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse4">
+            How does Kindora prevent double-booking?
+          </button>
+        </h2>
+        <div id="collapse4" class="accordion-collapse collapse" data-bs-parent="#kindoraFaq">
+          <div class="accordion-body text-muted">
+            Our backend scheduling engine checks your existing active bookings. If you already have a pending or approved visit for the same date and time slot, the system prevents duplicate submissions and alerts you to the conflict.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom CTA -->
+  <div class="text-center py-4">
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow">
+      <i class="fa-solid fa-user-plus me-2"></i> Join as a Volunteer Today
+    </a>
+  </div>
+</div>
+{% endblock %}

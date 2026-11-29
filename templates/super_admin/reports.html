@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics - Super Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Portal Super Admin</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">System Management</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('admin_manage_users') }}" class="sidebar-link">
+      <i class="fa-solid fa-users-gear"></i> Manage Users
+    </a>
+    <a href="{{ url_for('admin_manage_homes') }}" class="sidebar-link">
+      <i class="fa-solid fa-house-medical"></i> Old Age Homes
+    </a>
+    <a href="{{ url_for('admin_manage_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-days"></i> All Activities
+    </a>
+    <a href="{{ url_for('admin_manage_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-list-check"></i> Visit Requests
+    </a>
+
+    <div class="sidebar-title">Analytics & Feedback</div>
+    <a href="{{ url_for('admin_reports') }}" class="sidebar-link active">
+      <i class="fa-solid fa-chart-line"></i> Reports & Export
+    </a>
+    <a href="{{ url_for('admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> All Feedback
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-4">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Reports & Analytics Engine</h2>
+        <p class="text-muted small mb-0">Quantitative metrics, graphical trends, and downloadable CSV exports for CSE project documentation.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_export_participation_csv') }}" class="btn btn-primary rounded-pill shadow-sm">
+          <i class="fa-solid fa-download me-1"></i> Participation CSV
+        </a>
+        <a href="{{ url_for('admin_export_visits_csv') }}" class="btn btn-outline-primary rounded-pill">
+          <i class="fa-solid fa-download me-1"></i> Visits CSV
+        </a>
+      </div>
+    </div>
+
+    <!-- Summary Highlights -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-primary bg-white">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary-light text-primary p-3">
+              <i class="fa-solid fa-award fa-2x"></i>
+            </div>
+            <div>
+              <div class="text-muted small fw-bold text-uppercase">Total Completed Records</div>
+              <div class="fs-2 fw-bold text-dark">{{ total_participations }}</div>
+              <small class="text-muted">Recorded sessions</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card p-3 shadow-sm border-0 border-start border-4 border-warning bg-white">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-warning bg-opacity-25 text-warning-emphasis p-3">
+              <i class="fa-solid fa-clock fa-2x"></i>
+            </div>
+            <div>
+              <div class="text-muted small fw-bold text-uppercase">Total Verified Hours</div>
+              <div class="fs-2 fw-bold text-dark">{{ total_hours }} <span class="fs-6 fw-normal text-muted">hrs</span></div>
+              <small class="text-muted">Community service hours</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart.js Visualizations -->
+    <div class="row g-4 mb-4">
+      <!-- Activity Category Chart -->
+      <div class="col-lg-7">
+        <div class="card p-4 shadow-sm border-0 h-100">
+          <h5 class="fw-bold mb-3"><i class="fa-solid fa-chart-bar text-primary me-2"></i> Activity Programs by Category</h5>
+          <div style="height: 300px;">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Request Status Distribution -->
+      <div class="col-lg-5">
+        <div class="card p-4 shadow-sm border-0 h-100">
+          <h5 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie text-warning me-2"></i> Visit Requests Distribution</h5>
+          <div style="height: 300px;">
+            <canvas id="statusChartReports"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Participation Records Table -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-table-list text-primary me-2"></i> Recent Verified Participation Log</h5>
+        <a href="{{ url_for('admin_export_participation_csv') }}" class="btn btn-sm btn-outline-primary rounded-pill">
+          <i class="fa-solid fa-file-csv me-1"></i> Export Entire Table (CSV)
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Date</th>
+                <th>Volunteer</th>
+                <th>Email</th>
+                <th>Activity / Visit</th>
+                <th>Home</th>
+                <th>Hours</th>
+                <th class="pe-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in participations %}
+                <tr>
+                  <td class="ps-3 fw-bold">{{ p.completion_date }}</td>
+                  <td class="fw-semibold text-dark">{{ p.volunteer.name }}</td>
+                  <td>{{ p.volunteer.email }}</td>
+                  <td>{{ p.activity.activity_name if p.activity else 'Companionship Visit' }}</td>
+                  <td>
+                    {% if p.activity and p.activity.home %}
+                      {{ p.activity.home.home_name }}
+                    {% elif p.visit_request and p.visit_request.home %}
+                      {{ p.visit_request.home.home_name }}
+                    {% else %}
+                      Sunshine Senior Care
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge bg-primary text-white rounded-pill px-2 py-1">
+                      +{{ p.hours_contributed }} hrs
+                    </span>
+                  </td>
+                  <td class="pe-3">
+                    <span class="badge bg-success bg-opacity-25 text-success">Verified</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // 1. Category Bar Chart
+  const catCtx = document.getElementById('categoryChart').getContext('2d');
+  new Chart(catCtx, {
+    type: 'bar',
+    data: {
+      labels: {{ category_labels|tojson }},
+      datasets: [{
+        label: 'Activities Published',
+        data: {{ category_counts|tojson }},
+        backgroundColor: '#147D73',
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 }
+        },
+        x: {
+          ticks: {
+            callback: function(val, index) {
+              const label = this.getLabelForValue(val);
+              return label.length > 14 ? label.substr(0, 12) + '...' : label;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // 2. Status Doughnut Chart
+  const statusCtx = document.getElementById('statusChartReports').getContext('2d');
+  new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ status_labels|tojson }},
+      datasets: [{
+        data: {{ status_counts|tojson }},
+        backgroundColor: ['#F59E0B', '#10B981', '#147D73', '#EF4444', '#94A3B8'],
+        borderWidth: 2,
+        borderColor: '#FFFFFF'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      },
+      cutout: '60%'
+    }
+  });
+});
+</script>
+{% endblock %}

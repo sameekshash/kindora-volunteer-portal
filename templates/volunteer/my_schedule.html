@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}My Schedule - Volunteer Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        {{ current_user.name[0] }}
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Volunteer</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Menu</div>
+    <a href="{{ url_for('volunteer_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('volunteer_schedule') }}" class="sidebar-link active">
+      <i class="fa-regular fa-calendar-check"></i> My Schedule
+    </a>
+    <a href="{{ url_for('volunteer_my_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-clipboard-list"></i> My Requests
+    </a>
+    <a href="{{ url_for('volunteer_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-compass"></i> Browse Activities
+    </a>
+    <a href="{{ url_for('volunteer_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> My Participation
+    </a>
+
+    <div class="sidebar-title">Account</div>
+    <a href="{{ url_for('volunteer_profile') }}" class="sidebar-link">
+      <i class="fa-regular fa-id-badge"></i> Profile Settings
+    </a>
+    <a href="{{ url_for('view_notifications') }}" class="sidebar-link">
+      <i class="fa-regular fa-bell"></i> Notifications
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">My Confirmed Schedule</h2>
+      <p class="text-muted small">Upcoming approved visits ready for your participation. Please arrive 10 minutes before the scheduled time slot.</p>
+    </div>
+
+    {% if visits %}
+      <div class="row g-4">
+        {% for v in visits %}
+          <div class="col-lg-6">
+            <div class="card p-4 shadow-sm border-0 border-top border-4 border-success h-100">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge bg-success bg-opacity-25 text-success px-3 py-2 rounded-pill fw-bold">
+                  <i class="fa-solid fa-circle-check me-1"></i> Confirmed Visit #{{ v.id }}
+                </span>
+                <span class="badge bg-light text-dark border">
+                  {{ v.number_of_volunteers }} volunteer(s)
+                </span>
+              </div>
+
+              <h4 class="fw-bold text-dark mb-2">
+                {{ v.activity.activity_name if v.activity else 'General Companionship Visit' }}
+              </h4>
+
+              <div class="p-3 bg-light rounded-3 mb-3">
+                <div class="row g-2">
+                  <div class="col-6">
+                    <small class="text-muted d-block">Scheduled Date</small>
+                    <strong class="text-dark"><i class="fa-regular fa-calendar text-primary me-1"></i> {{ v.visit_date }}</strong>
+                  </div>
+                  <div class="col-6">
+                    <small class="text-muted d-block">Time Slot</small>
+                    <strong class="text-dark"><i class="fa-regular fa-clock text-primary me-1"></i> {{ v.time_slot }}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-house-chimney-medical text-primary me-2"></i> Location & Contact</h6>
+              <div class="text-muted small mb-3">
+                <div class="fw-bold text-dark">{{ v.home.home_name }}</div>
+                <div><i class="fa-solid fa-location-dot text-danger me-2"></i> {{ v.home.address }}</div>
+                <div class="mt-1"><i class="fa-solid fa-user-tie text-primary me-2"></i> Coordinator: <strong>{{ v.home.contact_person }}</strong></div>
+                <div class="mt-1"><i class="fa-solid fa-phone text-success me-2"></i> Phone: <strong>{{ v.home.contact_number }}</strong></div>
+              </div>
+
+              {% if v.message %}
+                <div class="p-2 px-3 rounded-2 bg-white border small text-muted mb-3 fst-italic">
+                  "{{ v.message }}"
+                </div>
+              {% endif %}
+
+              <div class="pt-3 border-top mt-auto d-flex justify-content-between align-items-center">
+                <small class="text-success fw-bold"><i class="fa-solid fa-check me-1"></i> Slot Secured</small>
+                <a href="tel:{{ v.home.contact_number }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                  <i class="fa-solid fa-phone me-1"></i> Call Home
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card p-5 text-center shadow-sm border-0">
+        <div class="text-muted mb-3"><i class="fa-regular fa-calendar-xmark fa-3x"></i></div>
+        <h4 class="fw-bold">No Upcoming Visits</h4>
+        <p class="text-muted small mx-auto" style="max-width: 420px;">
+          You don't have any confirmed visits scheduled yet. Explore upcoming activities and request your preferred slot.
+        </p>
+        <div>
+          <a href="{{ url_for('volunteer_activities') }}" class="btn btn-primary rounded-pill px-4">
+            <i class="fa-solid fa-compass me-1"></i> Explore Activities
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Visiting Best Practices Card -->
+    <div class="card p-4 shadow-sm border-0 mt-4 bg-white">
+      <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-heart-pulse text-danger me-2"></i> Tips for a Memorable Visit</h5>
+      <div class="row g-3 text-muted small">
+        <div class="col-md-4">
+          <div class="p-3 border rounded-3 bg-light h-100">
+            <strong class="text-dark d-block mb-1">1. Be Patient & Attentive</strong>
+            Listen without rushing. Elders often have rich, nostalgic stories to share that deserve undivided attention.
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 border rounded-3 bg-light h-100">
+            <strong class="text-dark d-block mb-1">2. Speak Clearly & Warmly</strong>
+            Maintain a gentle, respectful volume. A warm smile and eye contact bridge any language barrier.
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 border rounded-3 bg-light h-100">
+            <strong class="text-dark d-block mb-1">3. Respect Boundaries</strong>
+            Always follow coordinator instructions regarding physical mobility, resident diet, and photo consent.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

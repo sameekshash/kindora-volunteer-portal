@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Share Visit Feedback - Kindora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+      <div class="card p-4 p-md-5 border-0 shadow-lg rounded-4">
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <div class="logo-icon mx-auto mb-2" style="width: 52px; height: 52px; font-size: 1.4rem;">
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <h3 class="fw-bold brand-font mb-1">Share Your Visit Experience</h3>
+          <p class="text-muted small">Your reflections help old age homes nurture better visits for their residents.</p>
+        </div>
+
+        <!-- Visit Summary Box -->
+        <div class="p-3 bg-light rounded-3 mb-4 border">
+          <div class="row g-2 small">
+            <div class="col-6">
+              <span class="text-muted d-block">Old Age Home</span>
+              <strong class="text-dark">{{ visit_request.home.home_name }}</strong>
+            </div>
+            <div class="col-6">
+              <span class="text-muted d-block">Visit Date</span>
+              <strong class="text-dark">{{ visit_request.visit_date }}</strong>
+            </div>
+            <div class="col-12 mt-2">
+              <span class="text-muted d-block">Activity / Visit</span>
+              <strong class="text-dark">{{ visit_request.activity.activity_name if visit_request.activity else 'General Companionship Visit' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Form -->
+        <form method="POST" action="{{ url_for('volunteer_submit_feedback', request_id=visit_request.id) }}">
+          <!-- Star Rating -->
+          <div class="mb-4 text-center">
+            <label class="form-label d-block fw-bold mb-2">Overall Experience Rating <span class="text-danger">*</span></label>
+            <div class="star-rating justify-content-center">
+              <input type="radio" id="star5" name="rating" value="5" checked /><label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+              <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+              <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+              <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+              <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+            </div>
+            <small class="text-muted">Click a star to rate from 1 to 5</small>
+          </div>
+
+          <!-- Comments -->
+          <div class="mb-3">
+            <label class="form-label">How was your interaction with the elderly residents? <span class="text-danger">*</span></label>
+            <textarea name="comments" rows="4" class="form-control" placeholder="Share your moments, conversations, or stories that made this visit meaningful..." required></textarea>
+          </div>
+
+          <!-- Suggestions -->
+          <div class="mb-4">
+            <label class="form-label">Any suggestions for the home coordinator?</label>
+            <textarea name="suggestions" rows="3" class="form-control" placeholder="e.g. Activity ideas, scheduling adjustments, or resource needs..."></textarea>
+            <small class="text-muted">Optional suggestions for future visit enhancements.</small>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="fa-solid fa-paper-plane me-2"></i> Submit Feedback
+            </button>
+            <a href="{{ url_for('volunteer_participation') }}" class="btn btn-outline-secondary">
+              Back to Participation Records
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

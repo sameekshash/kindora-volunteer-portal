@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}All Activities - Super Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Portal Super Admin</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">System Management</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('admin_manage_users') }}" class="sidebar-link">
+      <i class="fa-solid fa-users-gear"></i> Manage Users
+    </a>
+    <a href="{{ url_for('admin_manage_homes') }}" class="sidebar-link">
+      <i class="fa-solid fa-house-medical"></i> Old Age Homes
+    </a>
+    <a href="{{ url_for('admin_manage_activities') }}" class="sidebar-link active">
+      <i class="fa-solid fa-calendar-days"></i> All Activities
+    </a>
+    <a href="{{ url_for('admin_manage_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-list-check"></i> Visit Requests
+    </a>
+
+    <div class="sidebar-title">Analytics & Feedback</div>
+    <a href="{{ url_for('admin_reports') }}" class="sidebar-link">
+      <i class="fa-solid fa-chart-line"></i> Reports & Export
+    </a>
+    <a href="{{ url_for('admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> All Feedback
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-4">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Global Activity Catalog</h2>
+        <p class="text-muted small mb-0">Monitor all scheduled sessions and volunteer engagement programs across all partner homes.</p>
+      </div>
+      <div>
+        <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">{{ activities|length }} Activities Listed</span>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Activity Name</th>
+                <th>Old Age Home</th>
+                <th>Category</th>
+                <th>Date & Time</th>
+                <th>Capacity / Open Slots</th>
+                <th>Status</th>
+                <th class="text-end pe-4">Public View</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for act in activities %}
+                <tr>
+                  <td class="ps-4">
+                    <div class="fw-bold text-dark">{{ act.activity_name }}</div>
+                  </td>
+                  <td>
+                    <div class="fw-semibold text-dark">{{ act.home.home_name }}</div>
+                  </td>
+                  <td>
+                    <span class="badge bg-secondary-color text-secondary-dark px-2 py-1 rounded-pill small">
+                      {{ act.category }}
+                    </span>
+                  </td>
+                  <td>
+                    <div><i class="fa-regular fa-calendar text-primary me-1"></i> {{ act.activity_date }}</div>
+                    <small class="text-muted">{{ act.start_time }} - {{ act.end_time }}</small>
+                  </td>
+                  <td>
+                    <span class="fw-bold text-primary">{{ act.available_slots }}</span> / {{ act.required_volunteers }}
+                  </td>
+                  <td>
+                    {% if act.status == 'upcoming' %}
+                      <span class="badge bg-success bg-opacity-25 text-success">Upcoming</span>
+                    {% elif act.status == 'completed' %}
+                      <span class="badge bg-secondary">Completed</span>
+                    {% else %}
+                      <span class="badge bg-light text-dark">{{ act.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end pe-4">
+                    <a href="{{ url_for('activity_detail', activity_id=act.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3" target="_blank">
+                      View <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

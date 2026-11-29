@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Participation Records - Kindora{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-house-chimney-medical"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ home.home_name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Home Coordinator</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Management</div>
+    <a href="{{ url_for('home_admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('home_admin_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-inbox"></i> Visit Requests
+    </a>
+    <a href="{{ url_for('home_admin_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-plus"></i> Manage Activities
+    </a>
+    <a href="{{ url_for('home_admin_volunteers') }}" class="sidebar-link">
+      <i class="fa-solid fa-users"></i> Volunteer Directory
+    </a>
+    <a href="{{ url_for('home_admin_participation') }}" class="sidebar-link active">
+      <i class="fa-solid fa-award"></i> Participation Records
+    </a>
+    <a href="{{ url_for('home_admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> Volunteer Reviews
+    </a>
+
+    <div class="sidebar-title">Settings</div>
+    <a href="{{ url_for('home_admin_profile') }}" class="sidebar-link">
+      <i class="fa-solid fa-hospital-user"></i> Home Profile
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Participation & Hours Records</h2>
+        <p class="text-muted small mb-0">Total of <strong>{{ total_hours }} volunteer hours</strong> verified for {{ home.home_name }}.</p>
+      </div>
+      <div>
+        <button class="btn btn-outline-primary rounded-pill" onclick="window.print();">
+          <i class="fa-solid fa-print me-1"></i> Print / Save Summary
+        </button>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+        {% if records %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Record #</th>
+                  <th>Volunteer</th>
+                  <th>Activity / Visit</th>
+                  <th>Completion Date</th>
+                  <th>Hours Verified</th>
+                  <th>Status</th>
+                  <th class="pe-4">Coordinator Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in records %}
+                  <tr>
+                    <td class="ps-4 fw-bold text-muted">#{{ p.id }}</td>
+                    <td>
+                      <div class="fw-bold text-dark">{{ p.volunteer.name }}</div>
+                      <small class="text-muted">{{ p.volunteer.email }}</small>
+                    </td>
+                    <td>
+                      <div class="fw-semibold text-dark">
+                        {{ p.activity.activity_name if p.activity else 'General Companionship' }}
+                      </div>
+                      <small class="text-muted">{{ p.activity.category if p.activity else 'Companionship' }}</small>
+                    </td>
+                    <td><i class="fa-regular fa-calendar text-primary me-1"></i> {{ p.completion_date }}</td>
+                    <td>
+                      <span class="badge bg-primary text-white rounded-pill px-3 py-1 fs-6">
+                        +{{ p.hours_contributed }} hrs
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge bg-success bg-opacity-25 text-success">
+                        <i class="fa-solid fa-check me-1"></i> Verified
+                      </span>
+                    </td>
+                    <td class="pe-4">
+                      <small class="text-muted">{{ p.notes or 'No notes recorded' }}</small>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="fa-solid fa-award fa-3x mb-3"></i>
+            <h5 class="fw-bold">No Participation Records Logged</h5>
+            <p class="text-muted small">When you mark approved visits as completed, records and volunteer hours will appear here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

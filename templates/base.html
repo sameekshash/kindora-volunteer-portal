@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Kindora{% endblock %} | Old Age Home Volunteer Coordination Portal</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome 6.5.1 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <!-- Chart.js 4.4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- =========================================================================
+       Navigation Bar
+       ========================================================================= -->
+  <nav class="navbar navbar-expand-lg navbar-kindora sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand brand-font" href="{{ url_for('index') }}">
+        <div class="logo-icon">
+          <i class="fa-solid fa-hands-holding-heart"></i>
+        </div>
+        <div>
+          <span class="d-block lh-1 text-primary-dark">KINDORA</span>
+          <small class="d-none d-sm-block text-muted" style="font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em;">Small Acts, Brighter Lives.</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+              <i class="fa-solid fa-house-chimney me-1 text-primary"></i> Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'about' %}active{% endif %}" href="{{ url_for('about') }}">About Us</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'activities' %}active{% endif %}" href="{{ url_for('activities') }}">Activities</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'how_it_works' %}active{% endif %}" href="{{ url_for('how_it_works') }}">How It Works</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}" href="{{ url_for('contact') }}">Contact</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          {% if current_user %}
+            <!-- Notifications icon -->
+            <a href="{{ url_for('view_notifications') }}" class="btn btn-light position-relative rounded-circle p-2 me-1" title="Notifications">
+              <i class="fa-regular fa-bell text-dark"></i>
+              {% if unread_notifications_count > 0 %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                  {{ unread_notifications_count }}
+                </span>
+              {% endif %}
+            </a>
+
+            <!-- User Dropdown Menu -->
+            <div class="dropdown">
+              <button class="btn btn-outline-primary dropdown-toggle d-flex align-items-center gap-2" type="button" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fa-solid fa-circle-user fa-lg"></i>
+                <span class="d-none d-md-inline">{{ current_user.name.split(' ')[0] }}</span>
+                <span class="badge bg-secondary-color text-secondary-dark px-2 py-1" style="font-size: 0.7rem;">
+                  {% if current_user.role == 'volunteer' %}Volunteer
+                  {% elif current_user.role == 'home_admin' %}Home Admin
+                  {% elif current_user.role == 'portal_admin' %}Super Admin{% endif %}
+                </span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2" aria-labelledby="userMenuBtn">
+                <li class="px-3 py-2 border-bottom">
+                  <div class="fw-bold text-dark">{{ current_user.name }}</div>
+                  <small class="text-muted">{{ current_user.email }}</small>
+                </li>
+                {% if current_user.role == 'volunteer' %}
+                  <li><a class="dropdown-item py-2" href="{{ url_for('volunteer_dashboard') }}"><i class="fa-solid fa-gauge-high me-2 text-primary"></i>Dashboard</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('volunteer_schedule') }}"><i class="fa-regular fa-calendar-check me-2 text-primary"></i>My Schedule</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('volunteer_my_requests') }}"><i class="fa-solid fa-clipboard-list me-2 text-primary"></i>My Requests</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('volunteer_participation') }}"><i class="fa-solid fa-award me-2 text-primary"></i>My Participation</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('volunteer_profile') }}"><i class="fa-regular fa-id-badge me-2 text-primary"></i>Profile Settings</a></li>
+                {% elif current_user.role == 'home_admin' %}
+                  <li><a class="dropdown-item py-2" href="{{ url_for('home_admin_dashboard') }}"><i class="fa-solid fa-gauge-high me-2 text-primary"></i>Admin Dashboard</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('home_admin_requests') }}"><i class="fa-solid fa-inbox me-2 text-primary"></i>Manage Requests</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('home_admin_activities') }}"><i class="fa-solid fa-calendar-plus me-2 text-primary"></i>Manage Activities</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('home_admin_profile') }}"><i class="fa-solid fa-hospital-user me-2 text-primary"></i>Home Profile</a></li>
+                {% elif current_user.role == 'portal_admin' %}
+                  <li><a class="dropdown-item py-2" href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-gauge-high me-2 text-primary"></i>Super Admin Dashboard</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('admin_manage_users') }}"><i class="fa-solid fa-users-gear me-2 text-primary"></i>Manage Users</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('admin_manage_homes') }}"><i class="fa-solid fa-house-medical me-2 text-primary"></i>Manage Old Age Homes</a></li>
+                  <li><a class="dropdown-item py-2" href="{{ url_for('admin_reports') }}"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Reports & Analytics</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('logout') }}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Log Out</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm px-3">
+              <i class="fa-solid fa-right-to-bracket me-1"></i> Log In
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm px-3">
+              <i class="fa-solid fa-user-plus me-1"></i> Register
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       Flash Messages
+       ========================================================================= -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center" role="alert">
+            {% if category == 'success' %}
+              <i class="fa-solid fa-circle-check fa-lg me-2 text-success"></i>
+            {% elif category == 'danger' or category == 'error' %}
+              <i class="fa-solid fa-circle-exclamation fa-lg me-2 text-danger"></i>
+            {% elif category == 'warning' %}
+              <i class="fa-solid fa-triangle-exclamation fa-lg me-2 text-warning"></i>
+            {% else %}
+              <i class="fa-solid fa-circle-info fa-lg me-2 text-info"></i>
+            {% endif %}
+            <div class="flex-grow-1">{{ message }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- =========================================================================
+       Main Content Block
+       ========================================================================= -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- =========================================================================
+       Footer
+       ========================================================================= -->
+  <footer class="footer-kindora">
+    <div class="container">
+      <div class="row g-4">
+        <!-- Brand & Tagline -->
+        <div class="col-lg-4 col-md-6">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="logo-icon bg-light text-primary">
+              <i class="fa-solid fa-hands-holding-heart"></i>
+            </div>
+            <h4 class="text-white brand-font mb-0">KINDORA</h4>
+          </div>
+          <p class="text-peach fw-semibold mb-2" style="color: var(--accent-peach);">"Small Acts, Brighter Lives."</p>
+          <p class="small text-muted mb-3" style="color: #9cb0cc !important;">
+            A centralized digital volunteer coordination platform connecting compassionate volunteers with old age homes. Facilitating meaningful visits, joy, and companionship for senior citizens.
+          </p>
+          <div class="d-flex gap-2">
+            <a href="#" class="btn btn-sm btn-outline-light rounded-circle" style="width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="btn btn-sm btn-outline-light rounded-circle" style="width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="btn btn-sm btn-outline-light rounded-circle" style="width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" class="btn btn-sm btn-outline-light rounded-circle" style="width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;"><i class="fa-brands fa-x-twitter"></i></a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="col-lg-2 col-md-6 col-6">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="{{ url_for('index') }}" class="footer-link">Home</a></li>
+            <li><a href="{{ url_for('about') }}" class="footer-link">About Us</a></li>
+            <li><a href="{{ url_for('activities') }}" class="footer-link">Explore Activities</a></li>
+            <li><a href="{{ url_for('how_it_works') }}" class="footer-link">How It Works</a></li>
+            <li><a href="{{ url_for('contact') }}" class="footer-link">Contact Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Portals -->
+        <div class="col-lg-3 col-md-6 col-6">
+          <h5>Portals & Roles</h5>
+          <ul class="list-unstyled">
+            <li><a href="{{ url_for('login') }}" class="footer-link"><i class="fa-solid fa-angle-right me-1 text-primary"></i> Volunteer Portal</a></li>
+            <li><a href="{{ url_for('login') }}" class="footer-link"><i class="fa-solid fa-angle-right me-1 text-primary"></i> Old Age Home Admin</a></li>
+            <li><a href="{{ url_for('login') }}" class="footer-link"><i class="fa-solid fa-angle-right me-1 text-primary"></i> Super Admin Desk</a></li>
+            <li><a href="{{ url_for('register') }}" class="footer-link"><i class="fa-solid fa-angle-right me-1 text-primary"></i> Join as Volunteer</a></li>
+          </ul>
+        </div>
+
+        <!-- Project Info -->
+        <div class="col-lg-3 col-md-6">
+          <h5>CSE Community Project</h5>
+          <p class="small" style="color: #9cb0cc;">
+            <strong>Project:</strong> 3rd Semester Computer Science & Engineering Community Project.<br>
+            <strong>Focus:</strong> Social Innovation & Elderly Welfare Automation.<br>
+            <strong>Tech:</strong> Python, Flask, SQLite, Bootstrap 5, Chart.js.
+          </p>
+          <div class="p-2 rounded" style="background: rgba(255, 255, 255, 0.05); font-size: 0.8rem; color: #a4b7d1;">
+            <i class="fa-solid fa-shield-heart me-1 text-peach"></i> Demonstration & Community Service Platform
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center text-muted">
+        <div>
+          &copy; {{ current_year }} <strong>Kindora Portal</strong>. All rights reserved.
+        </div>
+        <div class="mt-2 mt-md-0">
+          Designed with <i class="fa-solid fa-heart text-danger"></i> for Elderly Care & Community Service.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5.3.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Custom Main JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

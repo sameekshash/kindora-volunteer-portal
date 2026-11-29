@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}My Requests - Volunteer Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        {{ current_user.name[0] }}
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Volunteer</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Menu</div>
+    <a href="{{ url_for('volunteer_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('volunteer_schedule') }}" class="sidebar-link">
+      <i class="fa-regular fa-calendar-check"></i> My Schedule
+    </a>
+    <a href="{{ url_for('volunteer_my_requests') }}" class="sidebar-link active">
+      <i class="fa-solid fa-clipboard-list"></i> My Requests
+    </a>
+    <a href="{{ url_for('volunteer_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-compass"></i> Browse Activities
+    </a>
+    <a href="{{ url_for('volunteer_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> My Participation
+    </a>
+
+    <div class="sidebar-title">Account</div>
+    <a href="{{ url_for('volunteer_profile') }}" class="sidebar-link">
+      <i class="fa-regular fa-id-badge"></i> Profile Settings
+    </a>
+    <a href="{{ url_for('view_notifications') }}" class="sidebar-link">
+      <i class="fa-regular fa-bell"></i> Notifications
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">My Visit Requests</h2>
+        <p class="text-muted small mb-0">Track the approval status of your visit requests across all old age homes.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('volunteer_activities') }}" class="btn btn-primary rounded-pill shadow-sm">
+          <i class="fa-solid fa-calendar-plus me-1"></i> New Request
+        </a>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{{ url_for('volunteer_my_requests') }}" class="btn btn-sm rounded-pill px-3 {% if not selected_status %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        All Requests
+      </a>
+      <a href="{{ url_for('volunteer_my_requests', status='pending') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'pending' %}btn-warning text-dark fw-bold{% else %}btn-outline-secondary{% endif %}">
+        Pending
+      </a>
+      <a href="{{ url_for('volunteer_my_requests', status='approved') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'approved' %}btn-success{% else %}btn-outline-secondary{% endif %}">
+        Approved
+      </a>
+      <a href="{{ url_for('volunteer_my_requests', status='completed') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'completed' %}btn-lavender{% else %}btn-outline-secondary{% endif %}">
+        Completed
+      </a>
+      <a href="{{ url_for('volunteer_my_requests', status='rejected') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'rejected' %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+        Rejected
+      </a>
+      <a href="{{ url_for('volunteer_my_requests', status='cancelled') }}" class="btn btn-sm rounded-pill px-3 {% if selected_status == 'cancelled' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+        Cancelled
+      </a>
+    </div>
+
+    <!-- Requests Table -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+        {% if requests %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Req #</th>
+                  <th>Old Age Home</th>
+                  <th>Activity / Type</th>
+                  <th>Date & Time Slot</th>
+                  <th>Volunteers</th>
+                  <th>Status</th>
+                  <th>Notes / Feedback</th>
+                  <th class="text-end pe-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in requests %}
+                  <tr>
+                    <td class="ps-4 fw-bold text-muted">#{{ r.id }}</td>
+                    <td>
+                      <div class="fw-bold text-dark">{{ r.home.home_name }}</div>
+                      <small class="text-muted"><i class="fa-solid fa-phone me-1"></i> {{ r.home.contact_number }}</small>
+                    </td>
+                    <td>
+                      {% if r.activity %}
+                        <div class="fw-semibold text-dark">{{ r.activity.activity_name }}</div>
+                        <span class="badge bg-secondary-color text-secondary-dark" style="font-size: 0.7rem;">{{ r.activity.category }}</span>
+                      {% else %}
+                        <div class="fw-semibold text-dark">Companionship Visit</div>
+                        <span class="badge bg-light text-dark" style="font-size: 0.7rem;">One-on-One</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div><i class="fa-regular fa-calendar text-primary me-1"></i> {{ r.visit_date }}</div>
+                      <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> {{ r.time_slot }}</small>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border">
+                        <i class="fa-solid fa-user me-1"></i> {{ r.number_of_volunteers }}
+                      </span>
+                    </td>
+                    <td>
+                      {% if r.status == 'pending' %}
+                        <span class="badge badge-status badge-pending">Pending Review</span>
+                      {% elif r.status == 'approved' %}
+                        <span class="badge badge-status badge-approved">Approved</span>
+                      {% elif r.status == 'rejected' %}
+                        <span class="badge badge-status badge-rejected">Rejected</span>
+                      {% elif r.status == 'completed' %}
+                        <span class="badge badge-status badge-completed">Completed</span>
+                      {% elif r.status == 'cancelled' %}
+                        <span class="badge badge-status badge-cancelled">Cancelled</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if r.status == 'rejected' and r.rejection_reason %}
+                        <span class="text-danger small" title="{{ r.rejection_reason }}">
+                          <i class="fa-solid fa-circle-exclamation me-1"></i> {{ r.rejection_reason[:30] }}...
+                        </span>
+                      {% elif r.feedback %}
+                        <span class="text-warning small">
+                          {% for i in range(r.feedback.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                        </span>
+                      {% elif r.status == 'completed' %}
+                        <span class="badge bg-warning bg-opacity-25 text-warning-emphasis small">Feedback Pending</span>
+                      {% else %}
+                        <span class="text-muted small">-</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                      {% if r.status == 'pending' %}
+                        <form method="POST" action="{{ url_for('volunteer_cancel_request', request_id=r.id) }}" 
+                              onsubmit="return confirm('Are you sure you want to cancel this visit request?');" class="d-inline">
+                          <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Cancel request">
+                            Cancel
+                          </button>
+                        </form>
+                      {% elif r.status == 'completed' and not r.feedback %}
+                        <a href="{{ url_for('volunteer_submit_feedback', request_id=r.id) }}" class="btn btn-sm btn-peach rounded-pill px-3">
+                          <i class="fa-regular fa-star me-1"></i> Feedback
+                        </a>
+                      {% elif r.status == 'approved' %}
+                        <a href="{{ url_for('volunteer_schedule') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                          Schedule
+                        </a>
+                      {% else %}
+                        <span class="text-muted small">None</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-5">
+            <i class="fa-solid fa-clipboard-question fa-3x text-muted mb-3"></i>
+            <h5 class="fw-bold">No Requests Found</h5>
+            <p class="text-muted small">No visit requests match your selected status tab.</p>
+            <a href="{{ url_for('volunteer_activities') }}" class="btn btn-primary rounded-pill btn-sm px-4">
+              Explore Activities
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

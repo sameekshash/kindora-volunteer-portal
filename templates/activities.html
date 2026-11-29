@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Activities - Kindora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <span class="badge bg-secondary-color text-secondary-dark px-3 py-2 rounded-pill fw-semibold text-uppercase">Volunteering Opportunities</span>
+    <h1 class="fw-bold mt-2">Explore Activities & Visiting Slots</h1>
+    <p class="text-muted mx-auto" style="max-width: 650px;">
+      Discover upcoming community events and companionship sessions. Filter by activity category, old age home, or search by keyword.
+    </p>
+  </div>
+
+  <!-- Search & Filter Card -->
+  <div class="card p-3 mb-4 shadow-sm border-0">
+    <form method="GET" action="{{ url_for('activities') }}" class="row g-3 align-items-center">
+      <!-- Search Input -->
+      <div class="col-lg-4 col-md-6">
+        <label class="form-label small fw-bold">Search Keywords</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+          <input type="text" name="search" id="activitySearchInput" class="form-control border-start-0" 
+                 placeholder="Search by title, storytelling, music..." value="{{ search_query }}">
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="col-lg-3 col-md-6">
+        <label class="form-label small fw-bold">Activity Category</label>
+        <select name="category" id="activityCategoryFilter" class="form-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Old Age Home Filter -->
+      <div class="col-lg-3 col-md-6">
+        <label class="form-label small fw-bold">Old Age Home</label>
+        <select name="home_id" id="activityHomeFilter" class="form-select">
+          <option value="">All Senior Homes</option>
+          {% for h in homes %}
+            <option value="{{ h.id }}" {% if selected_home == h.id|string %}selected{% endif %}>{{ h.home_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Submit & Reset Buttons -->
+      <div class="col-lg-2 col-md-6 d-flex align-items-end gap-2 pt-md-4">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fa-solid fa-filter me-1"></i> Filter
+        </button>
+        {% if selected_category or selected_home or search_query %}
+          <a href="{{ url_for('activities') }}" class="btn btn-outline-secondary" title="Clear Filters">
+            <i class="fa-solid fa-rotate-left"></i>
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- General Companionship Visit Banner -->
+  <div class="alert alert-light border shadow-sm rounded-4 p-3 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rounded-circle bg-peach bg-opacity-25 text-danger p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background-color: var(--accent-peach-light);">
+        <i class="fa-solid fa-mug-hot fa-lg" style="color: #D66D53;"></i>
+      </div>
+      <div>
+        <h6 class="fw-bold mb-0 text-dark">Looking for a General One-on-One Companionship Visit?</h6>
+        <small class="text-muted">You can also schedule a personalized chat, tea-time walk, or quiet companionship visit directly with any home.</small>
+      </div>
+    </div>
+    <div>
+      {% if current_user and current_user.role == 'volunteer' %}
+        <a href="{{ url_for('volunteer_book_general') }}" class="btn btn-peach btn-sm px-3 text-nowrap">
+          <i class="fa-solid fa-heart me-1"></i> Book General Visit
+        </a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-peach btn-sm px-3 text-nowrap">
+          <i class="fa-solid fa-heart me-1"></i> Book General Visit
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Activities Grid -->
+  {% if activities %}
+    <div class="row g-4" id="activityCardsContainer">
+      {% for act in activities %}
+        <div class="col-lg-4 col-md-6 activity-card-item" 
+             data-title="{{ act.activity_name }}" 
+             data-category="{{ act.category }}" 
+             data-home="{{ act.home.home_name }}"
+             data-description="{{ act.description }}">
+          <div class="card activity-card shadow-sm h-100">
+            <div class="card-img-wrap">
+              <img src="{{ act.activity_image or 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=700&q=80' }}" alt="{{ act.activity_name }}">
+              <span class="activity-category-badge">{{ act.category }}</span>
+              <span class="activity-slots-badge">
+                <i class="fa-solid fa-user-check me-1"></i> {{ act.available_slots }} slots available
+              </span>
+            </div>
+
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between text-muted small mb-2">
+                <span><i class="fa-regular fa-calendar text-primary me-1"></i> {{ act.activity_date }}</span>
+                <span><i class="fa-regular fa-clock text-primary me-1"></i> {{ act.start_time }} - {{ act.end_time }}</span>
+              </div>
+
+              <h5 class="fw-bold text-dark mb-2" style="font-size: 1.1rem; line-height: 1.35;">
+                <a href="{{ url_for('activity_detail', activity_id=act.id) }}" class="text-decoration-none text-dark">
+                  {{ act.activity_name }}
+                </a>
+              </h5>
+
+              <p class="text-muted small flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                {{ act.description }}
+              </p>
+
+              <div class="pt-3 border-top mt-3">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <i class="fa-solid fa-house-chimney-medical text-primary"></i>
+                  <small class="fw-semibold text-dark text-truncate">{{ act.home.home_name }}</small>
+                </div>
+
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('activity_detail', activity_id=act.id) }}" class="btn btn-outline-primary btn-sm flex-fill">
+                    View Details
+                  </a>
+                  {% if current_user and current_user.role == 'volunteer' %}
+                    <a href="{{ url_for('volunteer_book_activity', activity_id=act.id) }}" class="btn btn-primary btn-sm flex-fill">
+                      Book Visit
+                    </a>
+                  {% else %}
+                    <a href="{{ url_for('login', next=url_for('volunteer_book_activity', activity_id=act.id)) }}" class="btn btn-primary btn-sm flex-fill">
+                      Book Visit
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 bg-white rounded-4 shadow-sm p-4">
+      <div class="rounded-circle bg-light text-muted p-4 d-inline-flex mb-3">
+        <i class="fa-solid fa-calendar-xmark fa-3x"></i>
+      </div>
+      <h4 class="fw-bold">No Activities Found</h4>
+      <p class="text-muted">There are no upcoming activities matching your selected filters. Try clearing your search parameters.</p>
+      <a href="{{ url_for('activities') }}" class="btn btn-primary rounded-pill px-4">
+        Clear All Filters
+      </a>
+    </div>
+  {% endif %}
+
+  <!-- Hidden empty notice for client-side JS filter -->
+  <div id="noActivitiesNotice" class="text-center py-5 bg-white rounded-4 shadow-sm p-4 mt-4" style="display: none;">
+    <div class="rounded-circle bg-light text-muted p-4 d-inline-flex mb-3">
+      <i class="fa-solid fa-calendar-xmark fa-3x"></i>
+    </div>
+    <h4 class="fw-bold">No Matching Activities</h4>
+    <p class="text-muted">No activities match your current search criteria.</p>
+  </div>
+</div>
+{% endblock %}

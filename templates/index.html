@@ -1,0 +1,401 @@
+{% extends 'base.html' %}
+
+{% block title %}Kindora - Old Age Home Volunteer Coordination Portal{% endblock %}
+
+{% block content %}
+<!-- =========================================================================
+     1. HERO SECTION
+     ========================================================================= -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <i class="fa-solid fa-heart-pulse"></i> 3rd Sem CSE Community Project &bull; Social Innovation
+        </div>
+        <h1 class="hero-title">
+          Where <span>Kindness</span> Connects Generations.
+        </h1>
+        <p class="hero-lead">
+          Every visit brings a smile. Every small act creates a lasting impact. Join Kindora and make a difference in the lives of elderly people.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if not current_user %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg shadow-sm">
+              <i class="fa-solid fa-hand-holding-heart me-2"></i> Become a Volunteer
+            </a>
+          {% else %}
+            <a href="{{ url_for('volunteer_activities' if current_user.role == 'volunteer' else 'activities') }}" class="btn btn-primary btn-lg shadow-sm">
+              <i class="fa-solid fa-calendar-plus me-2"></i> Book a Visit
+            </a>
+          {% endif %}
+          <a href="{{ url_for('activities') }}" class="btn btn-outline-primary btn-lg">
+            <i class="fa-solid fa-compass me-2"></i> Explore Activities
+          </a>
+        </div>
+
+        <!-- Quick Trust Indicators -->
+        <div class="mt-4 pt-3 d-flex flex-wrap align-items-center gap-4 text-muted small border-top">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-shield-check text-primary fa-lg"></i>
+            <span>Verified Old Age Homes</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-certificate text-warning fa-lg"></i>
+            <span>Logged Volunteer Hours</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-user-lock text-info fa-lg"></i>
+            <span>Safe & Conflict-Free Scheduling</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual -->
+      <div class="col-lg-6">
+        <div class="hero-img-card">
+          <img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=900&q=80" 
+               alt="Young volunteer holding hands and smiling warmly with elderly woman" 
+               class="img-fluid w-100" style="min-height: 380px; max-height: 460px; object-fit: cover;">
+          
+          <div class="hero-floating-stat d-none d-sm-flex">
+            <div class="rounded-circle bg-success text-white p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+              <i class="fa-solid fa-face-smile fa-xl"></i>
+            </div>
+            <div>
+              <div class="fw-bold text-dark fs-5">100% Genuine Smiles</div>
+              <small class="text-muted">Over {{ total_hours }} hours of warmth gifted</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     2. DYNAMIC IMPACT STATISTICS SECTION (Fetched Live from Database)
+     ========================================================================= -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="badge bg-secondary-color text-secondary-dark px-3 py-2 rounded-pill fw-semibold text-uppercase" style="letter-spacing: 0.05em;">Community Impact</span>
+      <h2 class="mt-2 fw-bold">Live Portal Impact Metrics</h2>
+      <p class="text-muted small">Live figures dynamically aggregated from the Kindora database (sample demonstration data)</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Total Volunteers -->
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon teal">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div class="stat-number">{{ total_volunteers }}</div>
+          <div class="stat-label">Registered Volunteers</div>
+        </div>
+      </div>
+
+      <!-- Registered Old Age Homes -->
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon lavender">
+            <i class="fa-solid fa-house-chimney-medical"></i>
+          </div>
+          <div class="stat-number">{{ total_homes }}</div>
+          <div class="stat-label">Partner Senior Homes</div>
+        </div>
+      </div>
+
+      <!-- Completed Visits -->
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon peach">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+          <div class="stat-number">{{ completed_visits }}</div>
+          <div class="stat-label">Completed Visits</div>
+        </div>
+      </div>
+
+      <!-- Total Volunteer Hours -->
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon gold">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div class="stat-number">{{ total_hours }} hrs</div>
+          <div class="stat-label">Hours Contributed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     3. ABOUT KINDORA
+     ========================================================================= -->
+<section class="py-5">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 order-2 order-lg-1">
+        <div class="pe-lg-4">
+          <span class="text-primary fw-bold text-uppercase small" style="letter-spacing: 0.05em;">Our Mission & Vision</span>
+          <h2 class="fw-bold mt-2 mb-3">Bridging Hearts Across Generations Through Digital Coordination</h2>
+          <p class="text-muted">
+            Many senior care homes face severe operational hurdles when coordinating well-meaning volunteers: endless phone calls, disorganized paper notebooks, double-booked visiting slots, and zero historical tracking.
+          </p>
+          <p class="text-muted">
+            <strong>Kindora</strong> solves this through an intuitive, centralized portal built to make elderly volunteer coordination transparent, enjoyable, and conflict-free.
+          </p>
+
+          <div class="row g-3 mt-2">
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-3 p-3 bg-white rounded-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-primary mt-1"></i>
+                <div>
+                  <h6 class="mb-1 fw-bold">Social Interaction</h6>
+                  <small class="text-muted">Curing loneliness through storytelling, music, and board games.</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-3 p-3 bg-white rounded-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-primary mt-1"></i>
+                <div>
+                  <h6 class="mb-1 fw-bold">Elderly Well-Being</h6>
+                  <small class="text-muted">Ensuring seniors receive gentle, respectful, and joyful companionship.</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-3 p-3 bg-white rounded-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-primary mt-1"></i>
+                <div>
+                  <h6 class="mb-1 fw-bold">No Double-Booking</h6>
+                  <small class="text-muted">Automated schedule conflict engine avoids overlapping slots.</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-3 p-3 bg-white rounded-3 shadow-sm">
+                <i class="fa-solid fa-circle-check text-primary mt-1"></i>
+                <div>
+                  <h6 class="mb-1 fw-bold">Verified Service Hours</h6>
+                  <small class="text-muted">Official participation tracking for CSE student volunteers.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <a href="{{ url_for('about') }}" class="btn btn-outline-primary">
+              Learn More About Kindora <i class="fa-solid fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 order-1 order-lg-2">
+        <div class="position-relative">
+          <img src="https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=800&q=80" 
+               alt="Elderly residents laughing together in community living room" 
+               class="img-fluid rounded-4 shadow-lg border" style="width: 100%; object-fit: cover; max-height: 480px;">
+          <div class="position-absolute bottom-0 end-0 bg-primary text-white p-3 rounded-3 m-3 shadow">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid fa-heart fa-2x text-peach"></i>
+              <div>
+                <div class="fw-bold">Small Acts, Brighter Lives</div>
+                <small class="text-white-50">Kindora Community Project</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     4. AVAILABLE ACTIVITIES (All 8 Core Activity Categories)
+     ========================================================================= -->
+<section class="py-5 bg-white border-top">
+  <div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+      <div>
+        <span class="badge bg-secondary-color text-secondary-dark px-3 py-2 rounded-pill fw-semibold text-uppercase">Meaningful Engagement</span>
+        <h2 class="fw-bold mt-2">Available Activities</h2>
+        <p class="text-muted mb-0">Choose an activity that resonates with your passion and bring happiness to our elders.</p>
+      </div>
+      <div class="mt-3 mt-md-0">
+        <a href="{{ url_for('activities') }}" class="btn btn-outline-primary">
+          View All Activities <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for act in featured_activities %}
+        <div class="col-lg-3 col-md-6">
+          <div class="card activity-card shadow-sm h-100">
+            <div class="card-img-wrap">
+              <img src="{{ act.activity_image or 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=700&q=80' }}" alt="{{ act.activity_name }}">
+              <span class="activity-category-badge">{{ act.category }}</span>
+              <span class="activity-slots-badge">
+                <i class="fa-solid fa-user-group me-1"></i> {{ act.available_slots }} slots left
+              </span>
+            </div>
+            <div class="card-body">
+              <small class="text-muted d-block mb-1">
+                <i class="fa-regular fa-calendar me-1 text-primary"></i> {{ act.activity_date }} &bull; {{ act.start_time }}
+              </small>
+              <h6 class="fw-bold text-dark mb-2" style="font-size: 1rem; line-height: 1.3;">
+                {{ act.activity_name }}
+              </h6>
+              <p class="text-muted small flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                {{ act.description }}
+              </p>
+              <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto">
+                <small class="text-muted">
+                  <i class="fa-solid fa-location-dot text-danger me-1"></i> {{ act.home.home_name.split(' ')[0] }}
+                </small>
+                <a href="{{ url_for('activity_detail', activity_id=act.id) }}" class="btn btn-sm btn-primary rounded-pill px-3">
+                  Details <i class="fa-solid fa-angle-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     5. HOW IT WORKS (5-Step Process)
+     ========================================================================= -->
+<section class="py-5" style="background-color: var(--bg-color);">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="badge bg-secondary-color text-secondary-dark px-3 py-2 rounded-pill fw-semibold text-uppercase">Simple & Transparent</span>
+      <h2 class="fw-bold mt-2">How Kindora Works</h2>
+      <p class="text-muted">Five seamless steps connecting compassionate hearts with old age homes</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Step 1 -->
+      <div class="col-lg col-md-6">
+        <div class="step-card text-center">
+          <div class="step-number mx-auto">1</div>
+          <h5 class="fw-bold mb-2">Register</h5>
+          <p class="text-muted small mb-0">Create your volunteer profile in under 2 minutes with your areas of interest.</p>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="col-lg col-md-6">
+        <div class="step-card text-center">
+          <div class="step-number mx-auto">2</div>
+          <h5 class="fw-bold mb-2">Explore</h5>
+          <p class="text-muted small mb-0">Browse upcoming events, storytelling, music sessions, or gardening workshops.</p>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="col-lg col-md-6">
+        <div class="step-card text-center">
+          <div class="step-number mx-auto">3</div>
+          <h5 class="fw-bold mb-2">Request</h5>
+          <p class="text-muted small mb-0">Select your preferred date & time slot. Our backend prevents schedule clashes.</p>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="col-lg col-md-6">
+        <div class="step-card text-center">
+          <div class="step-number mx-auto">4</div>
+          <h5 class="fw-bold mb-2">Approval</h5>
+          <p class="text-muted small mb-0">Old age home administrators review and confirm your slot instantly.</p>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="col-lg col-md-6">
+        <div class="step-card text-center">
+          <div class="step-number mx-auto">5</div>
+          <h5 class="fw-bold mb-2">Participate</h5>
+          <p class="text-muted small mb-0">Visit the senior home, share smiles, log hours, and leave heartfelt feedback.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     6. RECENT VOLUNTEER EXPERIENCES / TESTIMONIALS
+     ========================================================================= -->
+{% if recent_feedback %}
+<section class="py-5 bg-white border-top">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="badge bg-secondary-color text-secondary-dark px-3 py-2 rounded-pill fw-semibold text-uppercase">Heartwarming Voices</span>
+      <h2 class="fw-bold mt-2">Stories From Our Volunteers</h2>
+      <p class="text-muted">Real experiences shared by volunteers after completing visits</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      {% for fb in recent_feedback %}
+        <div class="col-lg-4 col-md-6">
+          <div class="card h-100 p-4 border rounded-4 shadow-sm">
+            <div class="d-flex text-warning mb-3">
+              {% for i in range(fb.rating) %}
+                <i class="fa-solid fa-star"></i>
+              {% endfor %}
+              {% for i in range(5 - fb.rating) %}
+                <i class="fa-regular fa-star text-muted"></i>
+              {% endfor %}
+            </div>
+            <p class="text-muted fst-italic flex-grow-1" style="font-size: 0.95rem;">
+              "{{ fb.comments }}"
+            </p>
+            <div class="d-flex align-items-center gap-3 pt-3 border-top mt-auto">
+              <div class="rounded-circle bg-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                {{ fb.volunteer.name[0] }}
+              </div>
+              <div>
+                <div class="fw-bold text-dark">{{ fb.volunteer.name }}</div>
+                <small class="text-muted">
+                  {{ fb.activity.activity_name if fb.activity else 'Companionship Visit' }}
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- =========================================================================
+     7. CALL TO ACTION & CONTACT PREVIEW
+     ========================================================================= -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--primary-color), #0E5E56); color: white;">
+  <div class="container py-3 text-center">
+    <h2 class="fw-bold text-white mb-3">Ready to Bring a Smile to Someone's Face?</h2>
+    <p class="lead mb-4 mx-auto" style="max-width: 650px; color: #E6F3F1;">
+      A single conversation, a shared story, or an hour of music can bring immense joy to an elderly heart.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      {% if not current_user %}
+        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg px-4 text-primary fw-bold shadow">
+          <i class="fa-solid fa-user-plus me-2"></i> Join as a Volunteer
+        </a>
+      {% endif %}
+      <a href="{{ url_for('contact') }}" class="btn btn-outline-light btn-lg px-4">
+        <i class="fa-regular fa-envelope me-2"></i> Contact Coordinators
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - Super Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Portal Super Admin</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">System Management</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('admin_manage_users') }}" class="sidebar-link active">
+      <i class="fa-solid fa-users-gear"></i> Manage Users
+    </a>
+    <a href="{{ url_for('admin_manage_homes') }}" class="sidebar-link">
+      <i class="fa-solid fa-house-medical"></i> Old Age Homes
+    </a>
+    <a href="{{ url_for('admin_manage_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-days"></i> All Activities
+    </a>
+    <a href="{{ url_for('admin_manage_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-list-check"></i> Visit Requests
+    </a>
+
+    <div class="sidebar-title">Analytics & Feedback</div>
+    <a href="{{ url_for('admin_reports') }}" class="sidebar-link">
+      <i class="fa-solid fa-chart-line"></i> Reports & Export
+    </a>
+    <a href="{{ url_for('admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> All Feedback
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-4">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">User Account Management</h2>
+        <p class="text-muted small mb-0">Control volunteer, home admin, and portal administrator privileges.</p>
+      </div>
+      <div>
+        <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">Total: {{ users|length }} Users</span>
+      </div>
+    </div>
+
+    <!-- Role Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{{ url_for('admin_manage_users') }}" class="btn btn-sm rounded-pill px-3 {% if not selected_role %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        All Users ({{ users|length }})
+      </a>
+      <a href="{{ url_for('admin_manage_users', role='volunteer') }}" class="btn btn-sm rounded-pill px-3 {% if selected_role == 'volunteer' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        Volunteers
+      </a>
+      <a href="{{ url_for('admin_manage_users', role='home_admin') }}" class="btn btn-sm rounded-pill px-3 {% if selected_role == 'home_admin' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        Home Administrators
+      </a>
+      <a href="{{ url_for('admin_manage_users', role='portal_admin') }}" class="btn btn-sm rounded-pill px-3 {% if selected_role == 'portal_admin' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        Super Admins
+      </a>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">User</th>
+                <th>Contact Phone</th>
+                <th>Role</th>
+                <th>Interests / Home</th>
+                <th>Created At</th>
+                <th>Account Status</th>
+                <th class="text-end pe-4">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <td class="ps-4">
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="rounded-circle bg-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                        {{ u.name[0] }}
+                      </div>
+                      <div>
+                        <div class="fw-bold text-dark">{{ u.name }}</div>
+                        <small class="text-muted">{{ u.email }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ u.phone }}</td>
+                  <td>
+                    <span class="badge bg-secondary-color text-secondary-dark px-2 py-1 text-capitalize">
+                      {{ u.role.replace('_', ' ') }}
+                    </span>
+                  </td>
+                  <td>
+                    <small class="text-muted text-truncate d-inline-block" style="max-width: 180px;">
+                      {% if u.role == 'home_admin' and u.managed_home %}
+                        {{ u.managed_home.home_name }}
+                      {% else %}
+                        {{ u.interests or 'General Volunteering' }}
+                      {% endif %}
+                    </small>
+                  </td>
+                  <td><small class="text-muted">{{ u.created_at.strftime('%b %d, %Y') }}</small></td>
+                  <td>
+                    {% if u.account_status == 'active' %}
+                      <span class="badge bg-success bg-opacity-25 text-success">
+                        <i class="fa-solid fa-circle-check me-1"></i> Active
+                      </span>
+                    {% else %}
+                      <span class="badge bg-danger bg-opacity-25 text-danger">
+                        <i class="fa-solid fa-ban me-1"></i> Inactive
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end pe-4">
+                    {% if u.id != current_user.id %}
+                      <form method="POST" action="{{ url_for('admin_toggle_user_status', user_id=u.id) }}" class="d-inline">
+                        {% if u.account_status == 'active' %}
+                          <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Deactivate user {{ u.name }}?');">
+                            Deactivate
+                          </button>
+                        {% else %}
+                          <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                            Activate
+                          </button>
+                        {% endif %}
+                      </form>
+                    {% else %}
+                      <span class="badge bg-light text-muted">Current User</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

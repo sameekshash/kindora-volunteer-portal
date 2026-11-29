@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Profile - Kindora{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        {{ current_user.name[0] }}
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ current_user.name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Volunteer</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Menu</div>
+    <a href="{{ url_for('volunteer_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('volunteer_schedule') }}" class="sidebar-link">
+      <i class="fa-regular fa-calendar-check"></i> My Schedule
+    </a>
+    <a href="{{ url_for('volunteer_my_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-clipboard-list"></i> My Requests
+    </a>
+    <a href="{{ url_for('volunteer_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-compass"></i> Browse Activities
+    </a>
+    <a href="{{ url_for('volunteer_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> My Participation
+    </a>
+
+    <div class="sidebar-title">Account</div>
+    <a href="{{ url_for('volunteer_profile') }}" class="sidebar-link active">
+      <i class="fa-regular fa-id-badge"></i> Profile Settings
+    </a>
+    <a href="{{ url_for('view_notifications') }}" class="sidebar-link">
+      <i class="fa-regular fa-bell"></i> Notifications
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Volunteer Profile</h2>
+      <p class="text-muted small">Update your personal contact details, volunteering interests, and password.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Profile Form -->
+      <div class="col-lg-8">
+        <div class="card p-4 shadow-sm border-0">
+          <h5 class="fw-bold mb-3"><i class="fa-regular fa-user text-primary me-2"></i> Personal Information</h5>
+          
+          <form method="POST" action="{{ url_for('volunteer_profile') }}">
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Email Address (Read-only)</label>
+                <input type="email" class="form-control bg-light" value="{{ current_user.email }}" readonly>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" name="phone" class="form-control" value="{{ current_user.phone }}" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Account Role</label>
+                <input type="text" class="form-control bg-light text-capitalize" value="{{ current_user.role }}" readonly>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Areas of Interest & Special Skills</label>
+                <textarea name="interests" rows="3" class="form-control" placeholder="e.g. Reading, Music, Carrom, Smartphone Guidance...">{{ current_user.interests }}</textarea>
+                <small class="text-muted">Separate multiple skills with commas.</small>
+              </div>
+            </div>
+
+            <h5 class="fw-bold mb-3 pt-3 border-top"><i class="fa-solid fa-lock text-primary me-2"></i> Change Password</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label">New Password (leave blank to keep current)</label>
+                <input type="password" name="new_password" class="form-control" placeholder="Minimum 6 characters">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="fa-solid fa-floppy-disk me-2"></i> Save Profile Changes
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Profile Summary Card -->
+      <div class="col-lg-4">
+        <div class="card p-4 shadow-sm border-0 text-center">
+          <div class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+            {{ current_user.name[0] }}
+          </div>
+          <h5 class="fw-bold mb-1">{{ current_user.name }}</h5>
+          <span class="badge bg-secondary-color text-secondary-dark px-3 py-1 rounded-pill mb-3">Kindora Volunteer</span>
+          
+          <div class="text-muted small text-start p-3 bg-light rounded-3 mt-2">
+            <div class="mb-2"><strong>Email:</strong> {{ current_user.email }}</div>
+            <div class="mb-2"><strong>Phone:</strong> {{ current_user.phone }}</div>
+            <div class="mb-2"><strong>Joined:</strong> {{ current_user.created_at.strftime('%b %d, %Y') }}</div>
+            <div class="mb-2"><strong>Total Hours:</strong> <span class="text-primary fw-bold">{{ current_user.total_hours }} hrs</span></div>
+            <div><strong>Status:</strong> <span class="badge bg-success">Active</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

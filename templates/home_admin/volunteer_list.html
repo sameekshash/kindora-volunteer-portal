@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Directory - Kindora{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-3 p-2 mb-3 pb-3 border-bottom">
+      <div class="rounded-circle bg-primary-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="fa-solid fa-house-chimney-medical"></i>
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-truncate">{{ home.home_name }}</h6>
+        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Home Coordinator</small>
+      </div>
+    </div>
+
+    <div class="sidebar-title">Management</div>
+    <a href="{{ url_for('home_admin_dashboard') }}" class="sidebar-link">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </a>
+    <a href="{{ url_for('home_admin_requests') }}" class="sidebar-link">
+      <i class="fa-solid fa-inbox"></i> Visit Requests
+    </a>
+    <a href="{{ url_for('home_admin_activities') }}" class="sidebar-link">
+      <i class="fa-solid fa-calendar-plus"></i> Manage Activities
+    </a>
+    <a href="{{ url_for('home_admin_volunteers') }}" class="sidebar-link active">
+      <i class="fa-solid fa-users"></i> Volunteer Directory
+    </a>
+    <a href="{{ url_for('home_admin_participation') }}" class="sidebar-link">
+      <i class="fa-solid fa-award"></i> Participation Records
+    </a>
+    <a href="{{ url_for('home_admin_feedback') }}" class="sidebar-link">
+      <i class="fa-regular fa-star"></i> Volunteer Reviews
+    </a>
+
+    <div class="sidebar-title">Settings</div>
+    <a href="{{ url_for('home_admin_profile') }}" class="sidebar-link">
+      <i class="fa-solid fa-hospital-user"></i> Home Profile
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link text-danger mt-3">
+      <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Log Out
+    </a>
+  </aside>
+
+  <!-- Content -->
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Volunteer Directory</h2>
+      <p class="text-muted small">Volunteers who have requested, visited, or scheduled sessions with {{ home.home_name }}.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+        {% if volunteers %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Volunteer</th>
+                  <th>Contact Phone</th>
+                  <th>Email</th>
+                  <th>Interests & Skills</th>
+                  <th>Total Hours</th>
+                  <th>Status</th>
+                  <th class="text-end pe-4">Contact</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for v in volunteers %}
+                  <tr>
+                    <td class="ps-4">
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                          {{ v.name[0] }}
+                        </div>
+                        <div>
+                          <div class="fw-bold text-dark">{{ v.name }}</div>
+                          <small class="text-muted">Joined {{ v.created_at.strftime('%b %Y') }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td><i class="fa-solid fa-phone text-muted me-1"></i> {{ v.phone }}</td>
+                    <td><i class="fa-regular fa-envelope text-muted me-1"></i> {{ v.email }}</td>
+                    <td>
+                      <small class="text-muted text-truncate d-inline-block" style="max-width: 200px;">
+                        {{ v.interests or 'General Companionship' }}
+                      </small>
+                    </td>
+                    <td>
+                      <span class="badge bg-primary text-white rounded-pill px-3 py-1">
+                        {{ v.total_hours }} hrs
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge bg-success bg-opacity-25 text-success">Active</span>
+                    </td>
+                    <td class="text-end pe-4">
+                      <a href="tel:{{ v.phone }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="fa-solid fa-phone me-1"></i> Call
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="fa-solid fa-users-slash fa-3x mb-3"></i>
+            <h5 class="fw-bold">No Volunteers Yet</h5>
+            <p class="text-muted small">Volunteers who submit requests to your home will appear in this directory.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

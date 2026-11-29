@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ activity.activity_name }} - Kindora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Breadcrumbs -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none text-muted">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('activities') }}" class="text-decoration-none text-muted">Activities</a></li>
+      <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">{{ activity.activity_name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Left Column: Activity Image & Details -->
+    <div class="col-lg-8">
+      <div class="card overflow-hidden shadow-sm border-0 mb-4">
+        <div style="height: 380px; overflow: hidden; position: relative;">
+          <img src="{{ activity.activity_image or 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=1200&q=80' }}" 
+               alt="{{ activity.activity_name }}" class="w-100 h-100" style="object-fit: cover;">
+          <span class="activity-category-badge" style="font-size: 0.85rem; padding: 0.4rem 1rem;">
+            {{ activity.category }}
+          </span>
+          <span class="position-absolute bottom-0 start-0 m-3 badge bg-dark bg-opacity-75 px-3 py-2 rounded-pill fs-6">
+            <i class="fa-solid fa-users me-1"></i> {{ activity.available_slots }} / {{ activity.required_volunteers }} Slots Available
+          </span>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mb-3">
+            <span class="badge bg-primary-light text-primary px-3 py-2 rounded-pill fw-bold">
+              <i class="fa-regular fa-calendar me-1"></i> {{ activity.activity_date }}
+            </span>
+            <span>
+              <i class="fa-regular fa-clock me-1 text-primary"></i> {{ activity.start_time }} to {{ activity.end_time }}
+            </span>
+            <span>
+              <i class="fa-solid fa-signal me-1 text-primary"></i> Status: <strong class="text-capitalize">{{ activity.status }}</strong>
+            </span>
+          </div>
+
+          <h2 class="fw-bold mb-3">{{ activity.activity_name }}</h2>
+
+          <h5 class="fw-bold text-dark mt-4 mb-2">About This Activity</h5>
+          <p class="text-muted" style="line-height: 1.8; font-size: 1.05rem;">
+            {{ activity.description }}
+          </p>
+
+          <h5 class="fw-bold text-dark mt-4 mb-2">What Volunteers Can Expect</h5>
+          <ul class="text-muted" style="line-height: 1.8;">
+            <li>Warm and welcoming interaction with the elderly residents of {{ activity.home.home_name }}.</li>
+            <li>Guidance and orientation from home coordinators upon your arrival.</li>
+            <li>An opportunity to make a measurable difference in reducing elder loneliness.</li>
+            <li>Formal logging of your volunteering hours upon completion.</li>
+          </ul>
+
+          <div class="p-3 rounded-3 bg-light border mt-4">
+            <div class="d-flex align-items-center gap-2 text-primary fw-semibold mb-1">
+              <i class="fa-solid fa-shield-heart fa-lg"></i> Respectful Engagement Guidelines
+            </div>
+            <p class="text-muted small mb-0">
+              Please maintain gentle speech, listen attentively with empathy, and respect the privacy and health guidelines of resident elders.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Old Age Home Card & Booking Box -->
+    <div class="col-lg-4">
+      <!-- Booking Action Card -->
+      <div class="card p-4 shadow-sm border-0 mb-4 sticky-top" style="top: 100px;">
+        <h4 class="fw-bold mb-3">Reserve Your Slot</h4>
+        
+        <div class="d-flex justify-content-between py-2 border-bottom text-muted small">
+          <span>Date</span>
+          <strong class="text-dark">{{ activity.activity_date }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom text-muted small">
+          <span>Time Slot</span>
+          <strong class="text-dark">{{ activity.start_time }} - {{ activity.end_time }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom text-muted small">
+          <span>Required Volunteers</span>
+          <strong class="text-dark">{{ activity.required_volunteers }} people</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom text-muted small mb-3">
+          <span>Available Slots</span>
+          <strong class="text-primary">{{ activity.available_slots }} open</strong>
+        </div>
+
+        {% if activity.available_slots > 0 and activity.status == 'upcoming' %}
+          {% if current_user and current_user.role == 'volunteer' %}
+            <a href="{{ url_for('volunteer_book_activity', activity_id=activity.id) }}" class="btn btn-primary btn-lg w-100 shadow-sm">
+              <i class="fa-solid fa-calendar-check me-2"></i> Book This Visit
+            </a>
+          {% elif current_user %}
+            <button class="btn btn-secondary btn-lg w-100" disabled>
+              Logged in as {{ current_user.role }}
+            </button>
+            <small class="text-muted text-center d-block mt-2">Only volunteer accounts can request activity slots.</small>
+          {% else %}
+            <a href="{{ url_for('login', next=url_for('volunteer_book_activity', activity_id=activity.id)) }}" class="btn btn-primary btn-lg w-100 shadow-sm">
+              <i class="fa-solid fa-right-to-bracket me-2"></i> Log In to Book
+            </a>
+            <small class="text-muted text-center d-block mt-2">New here? <a href="{{ url_for('register') }}" class="text-primary fw-semibold">Register as a volunteer</a>.</small>
+          {% endif %}
+        {% else %}
+          <div class="alert alert-warning text-center mb-0">
+            <i class="fa-solid fa-circle-exclamation me-1"></i> This activity is currently fully booked or closed.
+          </div>
+        {% endif %}
+
+        <!-- Old Age Home Information -->
+        <hr class="my-4">
+        <h5 class="fw-bold mb-3">Host Old Age Home</h5>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="rounded-circle bg-primary-light text-primary p-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+            <i class="fa-solid fa-house-chimney-medical fa-lg"></i>
+          </div>
+          <div>
+            <h6 class="fw-bold text-dark mb-0">{{ activity.home.home_name }}</h6>
+            <small class="text-muted">Est. {{ activity.home.established_year or '2015' }} &bull; {{ activity.home.capacity }} residents</small>
+          </div>
+        </div>
+
+        <p class="text-muted small mb-3">
+          {{ activity.home.description }}
+        </p>
+
+        <div class="text-muted small">
+          <div class="mb-2">
+            <i class="fa-solid fa-location-dot text-danger me-2"></i> {{ activity.home.address }}
+          </div>
+          <div class="mb-2">
+            <i class="fa-solid fa-user-tie text-primary me-2"></i> Coordinator: <strong>{{ activity.home.contact_person }}</strong>
+          </div>
+          <div>
+            <i class="fa-solid fa-phone text-success me-2"></i> {{ activity.home.contact_number }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

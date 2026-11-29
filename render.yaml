@@ -1,0 +1,34 @@
+# Render Blueprint Specification
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: kindora
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      # If using a Render PostgreSQL database, uncomment below:
+      # - key: DATABASE_URL
+      #   fromDatabase:
+      #     name: kindora-db
+      #     property: connectionString
+
+# Optional: Uncomment below to automatically provision a Render Managed PostgreSQL database
+# databases:
+#   - name: kindora-db
+#     databaseName: kindora
+#     user: kindora_user
+#     plan: free
+#     region: oregon

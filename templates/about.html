@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Kindora{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <span class="badge bg-secondary-color text-secondary-dark px-3 py-2 rounded-pill fw-semibold text-uppercase">About Kindora</span>
+    <h1 class="fw-bold mt-2">Connecting Generations with Compassion</h1>
+    <p class="text-muted mx-auto" style="max-width: 680px;">
+      Kindora is a specialized volunteer coordination platform developed as a 3rd Semester Computer Science Engineering Community Project to streamline engagement between willing volunteers and senior care homes.
+    </p>
+  </div>
+
+  <!-- The Challenge & Solution -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="card h-100 p-4 border-0 shadow-sm" style="border-left: 5px solid #DC3545 !important;">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="rounded-circle bg-danger bg-opacity-10 text-danger p-3">
+            <i class="fa-solid fa-triangle-exclamation fa-xl"></i>
+          </div>
+          <h4 class="fw-bold mb-0">The Existing Challenge</h4>
+        </div>
+        <p class="text-muted">
+          Old age homes frequently struggle with manual volunteer management:
+        </p>
+        <ul class="text-muted small">
+          <li class="mb-2"><strong>Unpredictable volunteer arrivals:</strong> Too many volunteers show up on holidays while weekdays remain silent and lonely.</li>
+          <li class="mb-2"><strong>Paper-based records:</strong> Tracking hours, student attendance, and feedback across loose spreadsheets or paper logs is prone to loss.</li>
+          <li class="mb-2"><strong>Scheduling conflicts & double bookings:</strong> Multiple groups arriving at the same hour causes resident fatigue.</li>
+          <li class="mb-2"><strong>Activity mismatches:</strong> Seniors missing out on activities they love because volunteer skillsets aren't cataloged.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card h-100 p-4 border-0 shadow-sm" style="border-left: 5px solid var(--primary-color) !important;">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="rounded-circle bg-primary-light text-primary p-3">
+            <i class="fa-solid fa-lightbulb fa-xl"></i>
+          </div>
+          <h4 class="fw-bold mb-0">The Kindora Digital Solution</h4>
+        </div>
+        <p class="text-muted">
+          Kindora provides a modern web-based coordination architecture:
+        </p>
+        <ul class="text-muted small">
+          <li class="mb-2"><strong>Centralized Activity Catalog:</strong> Verified old age homes publish scheduled sessions with maximum volunteer limits.</li>
+          <li class="mb-2"><strong>Conflict-Free Scheduling:</strong> Automated slot validation prevents double-booking across the same date and time.</li>
+          <li class="mb-2"><strong>Administrator Verification:</strong> Homes review volunteer requests and approve or reject them with a custom reason.</li>
+          <li class="mb-2"><strong>Official Participation Logs:</strong> Real-time hour calculation, feedback collection, and CSV export for academic credit.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Pillars -->
+  <div class="text-center my-5">
+    <h3 class="fw-bold">Our Core Pillars</h3>
+    <p class="text-muted">Guiding values behind every feature built into the Kindora portal</p>
+  </div>
+
+  <div class="row g-4 mb-5">
+    <div class="col-lg-3 col-sm-6">
+      <div class="card h-100 p-4 text-center border-0 shadow-sm card-hover">
+        <div class="stat-icon teal mb-3">
+          <i class="fa-solid fa-heart"></i>
+        </div>
+        <h5 class="fw-bold">Dignity & Respect</h5>
+        <p class="text-muted small mb-0">
+          Prioritizing the comfort, emotional safety, and personal dignity of every senior citizen.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="card h-100 p-4 text-center border-0 shadow-sm card-hover">
+        <div class="stat-icon lavender mb-3">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h5 class="fw-bold">Transparency</h5>
+        <p class="text-muted small mb-0">
+          Clear slot availability, transparent approval workflows, and authentic feedback records.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="card h-100 p-4 text-center border-0 shadow-sm card-hover">
+        <div class="stat-icon peach mb-3">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <h5 class="fw-bold">Student Community</h5>
+        <p class="text-muted small mb-0">
+          Inspiring engineering students to apply digital technologies for genuine grassroots social good.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="card h-100 p-4 text-center border-0 shadow-sm card-hover">
+        <div class="stat-icon gold mb-3">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <h5 class="fw-bold">Accountability</h5>
+        <p class="text-muted small mb-0">
+          Accurate hour verification with Chart.js analytics to evaluate community impact over time.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academic Note -->
+  <div class="p-4 rounded-4 bg-white border shadow-sm">
+    <div class="d-flex flex-column flex-md-row align-items-center gap-4">
+      <div class="rounded-circle bg-secondary-color text-secondary-dark p-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; flex-shrink: 0;">
+        <i class="fa-solid fa-code fa-2x"></i>
+      </div>
+      <div>
+        <h5 class="fw-bold mb-1">3rd Semester Computer Science & Engineering Community Project</h5>
+        <p class="text-muted small mb-0">
+          Kindora represents an end-to-end full-stack software engineering project demonstrating software design principles, MVC architecture, role-based access control, relational database modeling using SQLAlchemy, and modern UI/UX design.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
