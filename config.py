@@ -4,7 +4,7 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 class Config:
     """Application configuration."""
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'kindora-secret-key-3rd-sem-cse-2026')
+   SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-only-change-this'
     
     # Handle Render / Heroku postgres:// -> postgresql:// URL format
     raw_db_url = os.environ.get('DATABASE_URL')
