@@ -85,6 +85,20 @@
             <label class="form-label">Official Email <span class="text-danger">*</span></label>
             <input type="email" name="email" class="form-control" value="{{ home.email if home else '' }}" required>
           </div>
+          {% if not home %}
+<div class="col-md-6">
+    <label class="form-label">Home Admin Login Email <span class="text-danger">*</span></label>
+    <input type="email" name="admin_email" class="form-control"
+           placeholder="Enter admin login email" required>
+</div>
+
+<div class="col-md-6">
+    <label class="form-label">Home Admin Password <span class="text-danger">*</span></label>
+    <input type="password" name="admin_password" class="form-control"
+           placeholder="Create a temporary password"
+           minlength="8" required>
+</div>
+{% endif %}
 
           <div class="col-md-8">
             <label class="form-label">Facility Image URL</label>

@@ -778,11 +778,17 @@ def home_admin_activities():
 def home_admin_add_activity():
     """Create a new activity."""
     home = OldAgeHome.query.get_or_404(g.user.home_id)
-
     categories = [
-        'Reading & Storytelling', 'Music & Singing', 'Indoor Games', 'Gardening',
-        'Digital Literacy', 'Birthday Celebrations', 'Cultural Events', 'Companionship Visits'
-    ]
+    'Reading & Storytelling',
+    'Music & Singing',
+    'Indoor Games',
+    'Gardening',
+    'Digital Literacy',
+    'Birthday Celebrations',
+    'Cultural Events',
+    'Companionship Visits',
+    'Others'
+ ]
 
     if request.method == 'POST':
         name = request.form.get('activity_name', '').strip()
@@ -1115,35 +1121,91 @@ def admin_manage_homes():
 
 @app.route('/admin/homes/add', methods=['GET', 'POST'])
 @role_required('portal_admin')
+
 def admin_add_home():
-    """Add a new Old Age Home."""
+    """Add a new Old Age Home and its administrator account."""
+
     if request.method == 'POST':
         name = request.form.get('home_name', '').strip()
         address = request.form.get('address', '').strip()
         contact_person = request.form.get('contact_person', '').strip()
         contact_number = request.form.get('contact_number', '').strip()
-        email = request.form.get('email', '').strip()
+        email = request.form.get('email', '').strip().lower()
         description = request.form.get('description', '').strip()
+
         capacity = int(request.form.get('capacity', 50))
         established = int(request.form.get('established_year', 2020))
         image_url = request.form.get('image_url', '').strip()
 
-        new_home = OldAgeHome(
-            home_name=name,
-            address=address,
-            contact_person=contact_person,
-            contact_number=contact_number,
-            email=email,
-            description=description,
-            capacity=capacity,
-            established_year=established,
-            image_url=image_url or "https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=800&q=80",
-            status='active'
-        )
-        db.session.add(new_home)
-        db.session.commit()
-        flash(f"Old Age Home '{name}' created successfully!", "success")
-        return redirect(url_for('admin_manage_homes'))
+        # Home Admin login details
+        admin_email = request.form.get('admin_email', '').strip().lower()
+        admin_password = request.form.get('admin_password', '')
+
+        # Check required fields
+        if not all([name, address, contact_person, contact_number,
+                    email, admin_email, admin_password]):
+            flash("Please fill in all required fields.", "danger")
+            return render_template('super_admin/home_form.html', home=None)
+
+        # Prevent duplicate login email
+        existing_user = User.query.filter_by(email=admin_email).first()
+
+        if existing_user:
+            flash("This Home Admin email is already registered. Use another email.", "danger")
+            return render_template('super_admin/home_form.html', home=None)
+
+        if len(admin_password) < 8:
+            flash("Home Admin password must contain at least 8 characters.", "danger")
+            return render_template('super_admin/home_form.html', home=None)
+
+        try:
+            # Create Old Age Home
+            new_home = OldAgeHome(
+                home_name=name,
+                address=address,
+                contact_person=contact_person,
+                contact_number=contact_number,
+                email=email,
+                description=description,
+                capacity=capacity,
+                established_year=established,
+                image_url=image_url or None,
+                status='active'
+            )
+
+            db.session.add(new_home)
+            db.session.flush()
+
+            # Create the linked Home Admin account
+            new_admin = User(
+                name=contact_person,
+                email=admin_email,
+                phone=contact_number,
+                role='home_admin',
+                home_id=new_home.id
+            )
+
+            new_admin.set_password(admin_password)
+
+            db.session.add(new_admin)
+
+            # Save both records together
+            db.session.commit()
+
+            flash(
+                f"Old Age Home '{name}' and its Admin account created successfully!",
+                "success"
+            )
+
+            return redirect(url_for('admin_manage_homes'))
+
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Failed to register Old Age Home and Admin")
+            flash("Registration failed. Please check the details and try again.", "danger")
+
+    return render_template('super_admin/home_form.html', home=None)
+
 
     return render_template('super_admin/home_form.html', home=None)
 
